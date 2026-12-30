@@ -10,6 +10,7 @@ import 'package:study_circle/features/circles/presentation/screens/circle_detail
 import 'package:study_circle/features/circles/presentation/screens/circle_members_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
+import 'package:study_circle/features/daily_study/presentation/screens/daily_study_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
 import 'package:study_circle/features/materials/presentation/screens/add_material_screen.dart';
@@ -54,6 +55,7 @@ abstract final class AppRoutes {
   static const String quizzes = '/quizzes';
   static const String quizPlay = '/quizzes/:quizId';
   static const String quizResults = '/quizzes/:quizId/results';
+  static const String dailyStudy = '/daily-study';
   static const String subjects = '/subjects';
 
   static String notesForCirclePath(String circleId) =>
@@ -165,6 +167,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => QuizResultsScreen(
           quizId: state.pathParameters['quizId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.dailyStudy,
+        builder: (context, state) => const DailyStudyScreen(),
       ),
       GoRoute(
         path: AppRoutes.subjects,
