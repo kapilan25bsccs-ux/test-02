@@ -18,13 +18,22 @@ class QuizAttemptsNotifier extends Notifier<List<QuizAttempt>> {
     required String quizId,
     required int score,
     required int totalQuestions,
+    List<int> chosenAnswers = const [],
   }) async {
     final updated = await ref.read(quizRepositoryProvider).recordAttempt(
           quizId: quizId,
           score: score,
           totalQuestions: totalQuestions,
+          chosenAnswers: chosenAnswers,
         );
     state = updated;
+  }
+
+  QuizAttempt? latestAttemptFor(String quizId) {
+    for (final attempt in state) {
+      if (attempt.quizId == quizId) return attempt;
+    }
+    return null;
   }
 
   QuizAttempt? bestAttemptFor(String quizId) {

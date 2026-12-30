@@ -22,6 +22,7 @@ import 'package:study_circle/features/profile/presentation/screens/edit_profile_
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_hub_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_play_screen.dart';
+import 'package:study_circle/features/quiz/presentation/screens/quiz_results_screen.dart';
 import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
 import 'package:study_circle/features/subjects/presentation/screens/subject_selection_screen.dart';
 
@@ -52,6 +53,7 @@ abstract final class AppRoutes {
   static const String addMaterial = '/materials/add';
   static const String quizzes = '/quizzes';
   static const String quizPlay = '/quizzes/:quizId';
+  static const String quizResults = '/quizzes/:quizId/results';
   static const String subjects = '/subjects';
 
   static String notesForCirclePath(String circleId) =>
@@ -63,6 +65,7 @@ abstract final class AppRoutes {
       ? '/materials/add'
       : '/materials/add?subjectId=$subjectId';
   static String quizPlayPath(String quizId) => '/quizzes/$quizId';
+  static String quizResultsPath(String quizId) => '/quizzes/$quizId/results';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -154,6 +157,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.quizPlay,
         builder: (context, state) => QuizPlayScreen(
+          quizId: state.pathParameters['quizId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.quizResults,
+        builder: (context, state) => QuizResultsScreen(
           quizId: state.pathParameters['quizId'] ?? '',
         ),
       ),

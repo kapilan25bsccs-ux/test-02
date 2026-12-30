@@ -7,8 +7,9 @@ import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/quiz/data/quiz_repository.dart';
 import 'package:study_circle/features/quiz/domain/models/study_quiz.dart';
 import 'package:study_circle/features/quiz/presentation/providers/quiz_provider.dart';
+import 'package:study_circle/features/quiz/presentation/screens/quiz_results_screen.dart';
 
-/// Interactive multiple-choice quiz player with instant feedback and results review.
+/// Interactive multiple-choice quiz player with instant feedback and submission.
 class QuizPlayScreen extends ConsumerStatefulWidget {
   const QuizPlayScreen({
     super.key,
@@ -31,6 +32,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
   int _score = 0;
   int? _selectedOption;
   bool _isFinished = false;
+  bool _isNewBest = false;
+  QuizAttempt? _submittedAttempt;
   final List<int> _chosenAnswers = [];
 
   @override
@@ -66,13 +69,33 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       return;
     }
 
-    await ref.read(quizAttemptsProvider.notifier).recordAttempt(
+    final notifier = ref.read(quizAttemptsProvider.notifier);
+    final previousBest = notifier.bestAttemptFor(quiz.id);
+    final newAccuracy =
+        quiz.questions.isEmpty ? 0.0 : _score / quiz.questions.length;
+    final isNewBest =
+        previousBest == null || newAccuracy > previousBest.accuracy;
+
+    final answersSnapshot = List<int>.unmodifiable(_chosenAnswers);
+    await notifier.recordAttempt(
+      quizId: quiz.id,
+      score: _score,
+      totalQuestions: quiz.questions.length,
+      chosenAnswers: answersSnapshot,
+    );
+
+    if (mounted) {
+      setState(() {
+        _isNewBest = isNewBest;
+        _submittedAttempt = QuizAttempt(
           quizId: quiz.id,
           score: _score,
           totalQuestions: quiz.questions.length,
+          completedAt: DateTime.now(),
+          chosenAnswers: answersSnapshot,
         );
-    if (mounted) {
-      setState(() => _isFinished = true);
+        _isFinished = true;
+      });
     }
   }
 
@@ -82,6 +105,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       _score = 0;
       _selectedOption = null;
       _isFinished = false;
+      _isNewBest = false;
+      _submittedAttempt = null;
       _chosenAnswers.clear();
     });
     _resetScroll();
@@ -102,26 +127,24 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       );
     }
 
-    final subject = quiz.subject;
-    final accent = subject?.accentColor ?? Theme.of(context).colorScheme.primary;
-
     if (_isFinished) {
-      return _QuizResultsView(
-        quiz: quiz,
-        score: _score,
-        chosenAnswers: _chosenAnswers,
-        accentColor: accent,
+      return QuizResultsScreen(
+        quizId: quiz.id,
+        attempt: _submittedAttempt,
+        isNewBest: _isNewBest,
         onRetake: _retake,
         onBackToHub: () => context.pop(),
       );
     }
 
+    final subject = quiz.subject;
+    final accent = subject?.accentColor ?? Theme.of(context).colorScheme.primary;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final question = quiz.questions[_currentIndex];
     final hasAnswered = _selectedOption != null;
-    final progress = (_currentIndex + (hasAnswered ? 1 : 0)) /
-        quiz.questions.length;
+    final progress =
+        (_currentIndex + (hasAnswered ? 1 : 0)) / quiz.questions.length;
     final isLastQuestion = _currentIndex + 1 == quiz.questions.length;
 
     return Scaffold(
@@ -158,7 +181,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       ),
       body: Column(
         children: [
-          // Linear progress bar.
           LinearProgressIndicator(
             value: progress,
             minHeight: 5,
@@ -179,7 +201,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                     AppConstants.spacingXl,
                   ),
                   children: [
-                    // Question counter header.
                     Row(
                       children: [
                         Text(
@@ -200,7 +221,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                       ],
                     ),
                     const SizedBox(height: AppConstants.spacingSm),
-                    // Question prompt card.
                     SectionCard(
                       padding: const EdgeInsets.all(AppConstants.spacingLg),
                       child: Text(
@@ -212,7 +232,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                       ),
                     ),
                     const SizedBox(height: AppConstants.spacingMd),
-                    // Multiple-choice answer options.
                     for (var i = 0; i < question.options.length; i++) ...[
                       if (i > 0)
                         const SizedBox(height: AppConstants.spacingSm),
@@ -232,7 +251,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                             : () => _selectOption(question, i),
                       ),
                     ],
-                    // Instant explanation banner after answering.
                     if (hasAnswered) ...[
                       const SizedBox(height: AppConstants.spacingMd),
                       _ExplanationCard(
@@ -245,7 +263,6 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
               ),
             ),
           ),
-          // Sticky bottom Next / Finish button.
           Container(
             decoration: BoxDecoration(
               color: colorScheme.surface,
@@ -274,11 +291,11 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                         ),
                         icon: Icon(
                           isLastQuestion
-                              ? Icons.emoji_events_rounded
+                              ? Icons.fact_check_rounded
                               : Icons.arrow_forward_rounded,
                         ),
                         label: Text(
-                          isLastQuestion ? 'View Results' : 'Next Question',
+                          isLastQuestion ? 'Submit Quiz' : 'Next Question',
                         ),
                       ),
                     ),
@@ -479,220 +496,6 @@ class _ExplanationCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QuizResultsView extends StatelessWidget {
-  const _QuizResultsView({
-    required this.quiz,
-    required this.score,
-    required this.chosenAnswers,
-    required this.accentColor,
-    required this.onRetake,
-    required this.onBackToHub,
-  });
-
-  final StudyQuiz quiz;
-  final int score;
-  final List<int> chosenAnswers;
-  final Color accentColor;
-  final VoidCallback onRetake;
-  final VoidCallback onBackToHub;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final total = quiz.questions.length;
-    final ratio = total == 0 ? 0.0 : score / total;
-    final percent = (ratio * 100).round();
-
-    final headline = switch (percent) {
-      >= 90 => 'Outstanding work!',
-      >= 70 => 'Great job!',
-      >= 50 => 'Solid progress!',
-      _ => 'Keep practicing!',
-    };
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quiz Results'),
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppConstants.spacingMd,
-              AppConstants.spacingSm,
-              AppConstants.spacingMd,
-              AppConstants.spacingXl,
-            ),
-            children: [
-              // Score hero card.
-              Container(
-                padding: const EdgeInsets.all(AppConstants.spacingLg),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [accentColor, accentColor.withValues(alpha: 0.78)],
-                  ),
-                  borderRadius: BorderRadius.circular(AppConstants.radiusXl),
-                ),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.emoji_events_rounded,
-                      color: Color(0xFFFCD34D),
-                      size: 44,
-                    ),
-                    const SizedBox(height: AppConstants.spacingSm),
-                    Text(
-                      headline,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      quiz.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppConstants.spacingLg),
-                    Text(
-                      '$score / $total',
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$percent% accuracy',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.90),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppConstants.spacingLg),
-                    Wrap(
-                      spacing: AppConstants.spacingSm,
-                      runSpacing: AppConstants.spacingSm,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: onRetake,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: accentColor,
-                          ),
-                          icon: const Icon(Icons.replay_rounded),
-                          label: const Text('Retake Quiz'),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: onBackToHub,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.55),
-                            ),
-                          ),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Back to Quizzes'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppConstants.spacingLg),
-              Text(
-                'Answer Review',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppConstants.spacingSm),
-              for (var i = 0; i < quiz.questions.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppConstants.spacingSm),
-                Builder(
-                  builder: (context) {
-                    final q = quiz.questions[i];
-                    final chosen =
-                        i < chosenAnswers.length ? chosenAnswers[i] : -1;
-                    final isRight = chosen == q.correctIndex;
-                    final statusColor = isRight
-                        ? _QuizPlayScreenState._correctColor
-                        : _QuizPlayScreenState._wrongColor;
-
-                    return SectionCard(
-                      padding: const EdgeInsets.all(AppConstants.spacingMd),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                isRight
-                                    ? Icons.check_circle_rounded
-                                    : Icons.cancel_rounded,
-                                color: statusColor,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  '${i + 1}. ${q.prompt}',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          if (!isRight &&
-                              chosen >= 0 &&
-                              chosen < q.options.length)
-                            Text(
-                              'Your answer: ${q.options[chosen]}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: _QuizPlayScreenState._wrongColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          Text(
-                            'Correct answer: ${q.options[q.correctIndex]}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: _QuizPlayScreenState._correctColor,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            q.explanation,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
       ),
     );
   }

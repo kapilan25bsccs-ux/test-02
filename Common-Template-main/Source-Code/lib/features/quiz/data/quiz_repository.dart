@@ -40,6 +40,7 @@ class QuizRepository {
     required String quizId,
     required int score,
     required int totalQuestions,
+    List<int> chosenAnswers = const [],
   }) async {
     final attempts = loadAttempts();
     final attempt = QuizAttempt(
@@ -47,6 +48,7 @@ class QuizRepository {
       score: score,
       totalQuestions: totalQuestions,
       completedAt: DateTime.now(),
+      chosenAnswers: List<int>.unmodifiable(chosenAnswers),
     );
     final updated = [attempt, ...attempts];
     final encoded = jsonEncode(updated.map((a) => a.toJson()).toList());

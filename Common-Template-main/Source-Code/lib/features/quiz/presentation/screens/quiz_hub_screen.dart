@@ -261,6 +261,9 @@ class _QuizHubScreenState extends ConsumerState<QuizHubScreen> {
                         onStart: () => context.push(
                           AppRoutes.quizPlayPath(filtered[i].id),
                         ),
+                        onViewResults: () => context.push(
+                          AppRoutes.quizResultsPath(filtered[i].id),
+                        ),
                       ),
                     ],
                   ],
@@ -324,11 +327,13 @@ class _QuizCard extends StatelessWidget {
     required this.quiz,
     required this.bestAttempt,
     required this.onStart,
+    required this.onViewResults,
   });
 
   final StudyQuiz quiz;
   final QuizAttempt? bestAttempt;
   final VoidCallback onStart;
+  final VoidCallback onViewResults;
 
   @override
   Widget build(BuildContext context) {
@@ -432,6 +437,13 @@ class _QuizCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              if (bestAttempt != null) ...[
+                TextButton(
+                  onPressed: onViewResults,
+                  child: const Text('Results'),
+                ),
+                const SizedBox(width: 4),
+              ],
               FilledButton.icon(
                 onPressed: onStart,
                 style: FilledButton.styleFrom(

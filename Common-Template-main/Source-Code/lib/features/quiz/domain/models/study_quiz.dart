@@ -62,12 +62,17 @@ class QuizAttempt {
     required this.score,
     required this.totalQuestions,
     required this.completedAt,
+    this.chosenAnswers = const [],
   });
 
   final String quizId;
   final int score;
   final int totalQuestions;
   final DateTime completedAt;
+  final List<int> chosenAnswers;
+
+  int get incorrectCount =>
+      (totalQuestions - score).clamp(0, totalQuestions);
 
   double get accuracy =>
       totalQuestions == 0 ? 0 : (score / totalQuestions).clamp(0.0, 1.0);
@@ -79,14 +84,19 @@ class QuizAttempt {
         'score': score,
         'totalQuestions': totalQuestions,
         'completedAt': completedAt.toIso8601String(),
+        'chosenAnswers': chosenAnswers,
       };
 
   factory QuizAttempt.fromJson(Map<String, dynamic> json) {
+    final rawAnswers = json['chosenAnswers'];
     return QuizAttempt(
       quizId: json['quizId'] as String,
       score: json['score'] as int,
       totalQuestions: json['totalQuestions'] as int,
       completedAt: DateTime.parse(json['completedAt'] as String),
+      chosenAnswers: rawAnswers is List
+          ? rawAnswers.whereType<int>().toList()
+          : const [],
     );
   }
 }
