@@ -13,6 +13,7 @@ import 'package:study_circle/features/circles/presentation/screens/create_circle
 import 'package:study_circle/features/daily_study/presentation/screens/daily_study_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
+import 'package:study_circle/features/leaderboard/presentation/screens/leaderboard_screen.dart';
 import 'package:study_circle/features/materials/presentation/screens/add_material_screen.dart';
 import 'package:study_circle/features/materials/presentation/screens/study_materials_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/note_detail_screen.dart';
@@ -62,6 +63,7 @@ abstract final class AppRoutes {
   static const String sessions = '/sessions';
   static const String sessionDetail = '/sessions/:sessionId';
   static const String progress = '/progress';
+  static const String leaderboard = '/leaderboard';
   static const String subjects = '/subjects';
 
   static String sessionsForCirclePath(String circleId) =>
@@ -197,6 +199,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.progress,
         builder: (context, state) => const ProgressTrackerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.leaderboard,
+        builder: (context, state) => const LeaderboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.subjects,

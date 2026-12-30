@@ -322,6 +322,29 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingMd),
+                SectionCard(
+                  onTap: () => context.push(AppRoutes.leaderboard),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD97706).withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.emoji_events_rounded,
+                        color: Color(0xFFD97706),
+                      ),
+                    ),
+                    title: const Text('Helpfulness Ranking'),
+                    subtitle: const Text(
+                      'Leaderboard & peer kudos points',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
                 // Selected Subjects card.
                 SectionCard(
                   child: Column(
