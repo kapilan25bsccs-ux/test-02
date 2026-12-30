@@ -7,6 +7,7 @@ import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/core/widgets/study_circle_logo.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
 import 'package:study_circle/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:study_circle/features/home/presentation/widgets/circle_preview_carousel.dart';
 import 'package:study_circle/features/home/presentation/widgets/feature_hub_grid.dart';
@@ -23,7 +24,7 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tasks = ref.watch(todayTasksProvider);
-    final circles = ref.watch(homeCirclePreviewsProvider);
+    final circles = ref.watch(circlesProvider);
     final user = ref.watch(authProvider).currentUser;
     final selectedSubjects =
         SubjectCatalog.resolveIds(user?.selectedSubjects ?? const []);

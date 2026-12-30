@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const String themeModeKey = 'study_circle.theme_mode';
   static const String registeredStudentsKey = 'study_circle.registered_students';
   static const String currentStudentIdKey = 'study_circle.current_student_id';
+  static const String studyCirclesKey = 'study_circle.circles';
 
   // Spacing tokens
   static const double spacingXs = 4;
@@ -44,6 +45,8 @@ abstract final class AppConstants {
     '4th Year',
     'Graduate',
   ];
+
+  static const String allClassesLabel = 'All Classes';
 
   static const List<String> studyInterests = <String>[
     'Algorithms',
