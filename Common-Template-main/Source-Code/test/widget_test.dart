@@ -92,9 +92,11 @@ void main() {
       'StudyPass12!',
     );
 
-    await tester.ensureVisible(find.text('Create Account'));
+    final createAccountButton =
+        find.widgetWithText(FilledButton, 'Create Account');
+    await tester.ensureVisible(createAccountButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create Account'));
+    await tester.tap(createAccountButton);
     await tester.pumpAndSettle();
 
     // 4. Personalized Home screen loads.
