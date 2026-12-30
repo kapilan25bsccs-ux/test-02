@@ -1,117 +1,222 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/app/router/app_router.dart';
+import 'package:study_circle/app/theme/app_colors.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
+import 'package:study_circle/core/widgets/study_circle_logo.dart';
+import 'package:study_circle/features/home/presentation/providers/home_dashboard_provider.dart';
+import 'package:study_circle/features/home/presentation/widgets/circle_preview_carousel.dart';
+import 'package:study_circle/features/home/presentation/widgets/feature_hub_grid.dart';
+import 'package:study_circle/features/home/presentation/widgets/hero_study_card.dart';
+import 'package:study_circle/features/home/presentation/widgets/today_tasks_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tasks = ref.watch(todayTasksProvider);
+    final circles = ref.watch(homeCirclePreviewsProvider);
+    final completedCount = tasks.where((t) => t.isCompleted).length;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.appName),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppConstants.spacingMd),
-        children: [
-          SectionCard(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Column(
+        titleSpacing: AppConstants.spacingMd,
+        title: Row(
+          children: [
+            const StudyCircleLogo(size: 34, showSurface: false),
+            const SizedBox(width: AppConstants.spacingSm),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Welcome to ${AppConstants.appName}',
-                  style: theme.textTheme.headlineMedium,
-                ),
-                const SizedBox(height: AppConstants.spacingSm),
-                Text(
-                  AppConstants.appTagline,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  AppConstants.appName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: AppConstants.spacingLg),
-                Wrap(
-                  spacing: AppConstants.spacingSm,
-                  runSpacing: AppConstants.spacingSm,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () => context.go(AppRoutes.circles),
-                      icon: const Icon(Icons.groups_rounded),
-                      label: const Text('Browse Circles'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => context.go(AppRoutes.focus),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Start Focus'),
-                    ),
-                  ],
+                Text(
+                  'Your study dashboard',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Browse Circles',
+            onPressed: () => context.go(AppRoutes.circles),
+            icon: const Icon(Icons.search_rounded),
           ),
-          const SizedBox(height: AppConstants.spacingMd),
-          const Row(
-            children: [
-              Expanded(
-                child: _QuickStatCard(
-                  icon: Icons.groups_outlined,
-                  label: 'Active Circles',
-                  value: '0',
+          Padding(
+            padding: const EdgeInsets.only(right: AppConstants.spacingSm),
+            child: IconButton(
+              tooltip: 'Profile & Settings',
+              onPressed: () => context.go(AppRoutes.profile),
+              icon: CircleAvatar(
+                radius: 16,
+                backgroundColor: colorScheme.primaryContainer,
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 18,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
-              SizedBox(width: AppConstants.spacingMd),
-              Expanded(
-                child: _QuickStatCard(
-                  icon: Icons.timer_outlined,
-                  label: 'Focus Minutes',
-                  value: '0',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Project Ready',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppConstants.spacingSm),
-                Text(
-                  'Riverpod state management, GoRouter navigation, '
-                  'SharedPreferences storage, Google Fonts, and Material 3 '
-                  'theming are configured and ready for feature development.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppConstants.spacingMd,
+              AppConstants.spacingSm,
+              AppConstants.spacingMd,
+              AppConstants.spacingXl,
+            ),
+            children: [
+              HeroStudyCard(
+                completedTasks: completedCount,
+                totalTasks: tasks.length,
+                onStartFocus: () => context.go(AppRoutes.focus),
+                onExploreCircles: () => context.go(AppRoutes.circles),
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickStatTile(
+                      icon: Icons.groups_rounded,
+                      label: 'Circles',
+                      value: '${circles.length}',
+                      accentColor: AppColors.tealAccent,
+                      onTap: () => context.go(AppRoutes.circles),
+                    ),
+                  ),
+                  const SizedBox(width: AppConstants.spacingSm),
+                  Expanded(
+                    child: _QuickStatTile(
+                      icon: Icons.timer_rounded,
+                      label: 'Focus Goal',
+                      value: '90m',
+                      accentColor: AppColors.seed,
+                      onTap: () => context.go(AppRoutes.focus),
+                    ),
+                  ),
+                  const SizedBox(width: AppConstants.spacingSm),
+                  Expanded(
+                    child: _QuickStatTile(
+                      icon: Icons.task_alt_rounded,
+                      label: 'Tasks Done',
+                      value: '$completedCount/${tasks.length}',
+                      accentColor: AppColors.amberAccent,
+                      onTap: () => context.push(AppRoutes.planner),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
+              const _SectionHeader(title: 'Explore Features'),
+              const SizedBox(height: AppConstants.spacingSm),
+              const FeatureHubGrid(),
+              const SizedBox(height: AppConstants.spacingLg),
+              _SectionHeader(
+                title: 'Active Study Circles',
+                actionLabel: 'See all',
+                onAction: () => context.go(AppRoutes.circles),
+              ),
+              const SizedBox(height: AppConstants.spacingSm),
+              CirclePreviewCarousel(
+                circles: circles,
+                onCircleTap: () => context.go(AppRoutes.circles),
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
+              _SectionHeader(
+                title: "Today's Study Plan",
+                actionLabel: 'View planner',
+                onAction: () => context.push(AppRoutes.planner),
+              ),
+              const SizedBox(height: AppConstants.spacingSm),
+              TodayTasksCard(
+                tasks: tasks,
+                onToggle: (id) =>
+                    ref.read(todayTasksProvider.notifier).toggleTask(id),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _QuickStatCard extends StatelessWidget {
-  const _QuickStatCard({
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(actionLabel!),
+          ),
+      ],
+    );
+  }
+}
+
+class _QuickStatTile extends StatelessWidget {
+  const _QuickStatTile({
     required this.icon,
     required this.label,
     required this.value,
+    required this.accentColor,
+    required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color accentColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,18 +224,32 @@ class _QuickStatCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return SectionCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppConstants.spacingSm,
+        vertical: AppConstants.spacingMd,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: colorScheme.primary),
+          Icon(icon, color: accentColor, size: 20),
           const SizedBox(height: AppConstants.spacingSm),
-          Text(value, style: theme.textTheme.headlineMedium),
-          const SizedBox(height: AppConstants.spacingXs),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
