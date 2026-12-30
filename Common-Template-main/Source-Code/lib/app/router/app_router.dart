@@ -25,6 +25,7 @@ import 'package:study_circle/features/quiz/presentation/screens/quiz_hub_screen.
 import 'package:study_circle/features/quiz/presentation/screens/quiz_play_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_results_screen.dart';
 import 'package:study_circle/features/sessions/presentation/screens/group_sessions_screen.dart';
+import 'package:study_circle/features/sessions/presentation/screens/session_detail_screen.dart';
 import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
 import 'package:study_circle/features/subjects/presentation/screens/subject_selection_screen.dart';
 
@@ -58,10 +59,12 @@ abstract final class AppRoutes {
   static const String quizResults = '/quizzes/:quizId/results';
   static const String dailyStudy = '/daily-study';
   static const String sessions = '/sessions';
+  static const String sessionDetail = '/sessions/:sessionId';
   static const String subjects = '/subjects';
 
   static String sessionsForCirclePath(String circleId) =>
       '/sessions?circleId=$circleId';
+  static String sessionDetailPath(String sessionId) => '/sessions/$sessionId';
 
   static String notesForCirclePath(String circleId) =>
       '/notes?circleId=$circleId';
@@ -181,6 +184,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.sessions,
         builder: (context, state) => GroupSessionsScreen(
           initialCircleId: state.uri.queryParameters['circleId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sessionDetail,
+        builder: (context, state) => SessionDetailScreen(
+          sessionId: state.pathParameters['sessionId'] ?? '',
         ),
       ),
       GoRoute(

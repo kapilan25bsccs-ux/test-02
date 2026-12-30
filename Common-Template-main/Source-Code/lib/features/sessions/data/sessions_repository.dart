@@ -125,6 +125,26 @@ class SessionsRepository {
     return sessions;
   }
 
+  Future<List<GroupSession>> updateReminder({
+    required String sessionId,
+    required bool enabled,
+    int? minutesBefore,
+  }) async {
+    final sessions = loadSessions();
+    final index = sessions.indexWhere((s) => s.id == sessionId);
+    if (index == -1) {
+      throw const SessionException('Session no longer exists.');
+    }
+
+    final current = sessions[index];
+    sessions[index] = current.copyWith(
+      reminderEnabled: enabled,
+      reminderMinutesBefore: minutesBefore ?? current.reminderMinutesBefore,
+    );
+    await _saveAll(sessions);
+    return sessions;
+  }
+
   Future<List<GroupSession>> deleteSession({
     required String sessionId,
     required String userId,
@@ -174,6 +194,8 @@ class SessionsRepository {
         createdByName: 'Aarav Mehta',
         attendeeIds: const ['m1', 'm2', 'm7'],
         createdAt: now.subtract(const Duration(days: 1)),
+        reminderEnabled: true,
+        reminderMinutesBefore: 30,
       ),
       GroupSession(
         id: 'seed_ses_2',

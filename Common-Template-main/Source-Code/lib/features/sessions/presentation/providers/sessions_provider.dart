@@ -66,6 +66,19 @@ class SessionsNotifier extends Notifier<List<GroupSession>> {
     state = updated;
   }
 
+  Future<void> updateReminder({
+    required String sessionId,
+    required bool enabled,
+    int? minutesBefore,
+  }) async {
+    final updated = await ref.read(sessionsRepositoryProvider).updateReminder(
+          sessionId: sessionId,
+          enabled: enabled,
+          minutesBefore: minutesBefore,
+        );
+    state = updated;
+  }
+
   Future<void> deleteSession({
     required String sessionId,
     required String userId,

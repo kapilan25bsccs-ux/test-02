@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:study_circle/app/router/app_router.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/empty_state_view.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
@@ -304,6 +306,9 @@ class _GroupSessionsScreenState extends ConsumerState<GroupSessionsScreen> {
                         circle: circleMap[visible[i].circleId],
                         isAttending: visible[i].isAttending(user?.id),
                         isHost: visible[i].isHost(user?.id),
+                        onTap: () => context.push(
+                          AppRoutes.sessionDetailPath(visible[i].id),
+                        ),
                         onToggleRsvp: user == null
                             ? null
                             : () async {
@@ -353,6 +358,7 @@ class _SessionCard extends StatelessWidget {
     required this.circle,
     required this.isAttending,
     required this.isHost,
+    required this.onTap,
     required this.onToggleRsvp,
     this.onEdit,
     this.onCancel,
@@ -362,6 +368,7 @@ class _SessionCard extends StatelessWidget {
   final StudyCircle? circle;
   final bool isAttending;
   final bool isHost;
+  final VoidCallback onTap;
   final VoidCallback? onToggleRsvp;
   final VoidCallback? onEdit;
   final VoidCallback? onCancel;
@@ -377,6 +384,7 @@ class _SessionCard extends StatelessWidget {
         : (subject?.accentColor ?? colorScheme.primary);
 
     return SectionCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(AppConstants.spacingMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,6 +509,36 @@ class _SessionCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (session.reminderEnabled && !session.isPast)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.notifications_active_rounded,
+                        size: 13,
+                        color: Color(0xFFD97706),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        session.reminderLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: const Color(0xFFD97706),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: AppConstants.spacingSm),

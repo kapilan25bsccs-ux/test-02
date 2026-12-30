@@ -1,3 +1,19 @@
+/// Preset lead times (in minutes) available for session reminders.
+const List<int> kReminderPresetsMinutes = [10, 15, 30, 60, 1440];
+
+/// Formats a reminder lead time in minutes into a concise label.
+String formatReminderLeadTime(int minutesBefore) {
+  if (minutesBefore >= 1440) {
+    final days = minutesBefore ~/ 1440;
+    return days == 1 ? '1 day before' : '$days days before';
+  }
+  if (minutesBefore >= 60) {
+    final hours = minutesBefore ~/ 60;
+    return hours == 1 ? '1 hour before' : '$hours hours before';
+  }
+  return '$minutesBefore min before';
+}
+
 /// Represents a scheduled study session for a Study Circle.
 class GroupSession {
   const GroupSession({
@@ -12,6 +28,8 @@ class GroupSession {
     required this.createdByName,
     required this.attendeeIds,
     required this.createdAt,
+    this.reminderEnabled = false,
+    this.reminderMinutesBefore = 15,
   });
 
   final String id;
@@ -25,6 +43,8 @@ class GroupSession {
   final String createdByName;
   final List<String> attendeeIds;
   final DateTime createdAt;
+  final bool reminderEnabled;
+  final int reminderMinutesBefore;
 
   static const _monthShort = [
     'Jan',
@@ -86,6 +106,44 @@ class GroupSession {
     return m == 0 ? '${h}h' : '${h}h ${m}m';
   }
 
+  DateTime get reminderAt =>
+      scheduledAt.subtract(Duration(minutes: reminderMinutesBefore));
+
+  String get reminderLabel => formatReminderLeadTime(reminderMinutesBefore);
+
+  String get reminderTimeFormatted {
+    final dt = reminderAt;
+    final month = _monthShort[dt.month - 1];
+    return '$month ${dt.day} • ${_formatClock(dt)}';
+  }
+
+  bool get isReminderDue {
+    if (!reminderEnabled || isPast) return false;
+    final now = DateTime.now();
+    return !now.isBefore(reminderAt) && now.isBefore(endsAt);
+  }
+
+  String get countdownLabel {
+    final now = DateTime.now();
+    if (now.isAfter(endsAt)) return 'Ended';
+    if (!now.isBefore(scheduledAt)) return 'In progress';
+    final diff = scheduledAt.difference(now);
+    if (diff.inDays >= 1) {
+      final remHours = diff.inHours % 24;
+      return remHours > 0
+          ? 'Starts in ${diff.inDays}d ${remHours}h'
+          : 'Starts in ${diff.inDays}d';
+    }
+    if (diff.inHours >= 1) {
+      final remMins = diff.inMinutes % 60;
+      return remMins > 0
+          ? 'Starts in ${diff.inHours}h ${remMins}m'
+          : 'Starts in ${diff.inHours}h';
+    }
+    final mins = diff.inMinutes <= 0 ? 1 : diff.inMinutes;
+    return 'Starts in ${mins}m';
+  }
+
   GroupSession copyWith({
     String? circleId,
     String? title,
@@ -94,6 +152,8 @@ class GroupSession {
     int? durationMinutes,
     String? locationOrLink,
     List<String>? attendeeIds,
+    bool? reminderEnabled,
+    int? reminderMinutesBefore,
   }) {
     return GroupSession(
       id: id,
@@ -107,6 +167,9 @@ class GroupSession {
       createdByName: createdByName,
       attendeeIds: attendeeIds ?? this.attendeeIds,
       createdAt: createdAt,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderMinutesBefore:
+          reminderMinutesBefore ?? this.reminderMinutesBefore,
     );
   }
 
@@ -122,6 +185,8 @@ class GroupSession {
         'createdByName': createdByName,
         'attendeeIds': attendeeIds,
         'createdAt': createdAt.toIso8601String(),
+        'reminderEnabled': reminderEnabled,
+        'reminderMinutesBefore': reminderMinutesBefore,
       };
 
   factory GroupSession.fromJson(Map<String, dynamic> json) {
@@ -140,6 +205,8 @@ class GroupSession {
           ? rawAttendees.whereType<String>().toList()
           : const [],
       createdAt: DateTime.parse(json['createdAt'] as String),
+      reminderEnabled: (json['reminderEnabled'] as bool?) ?? false,
+      reminderMinutesBefore: (json['reminderMinutesBefore'] as int?) ?? 15,
     );
   }
 }
