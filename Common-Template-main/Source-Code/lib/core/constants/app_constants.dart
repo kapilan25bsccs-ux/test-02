@@ -11,6 +11,7 @@ abstract final class AppConstants {
   static const String studyCirclesKey = 'study_circle.circles';
   static const String chatMessagesKey = 'study_circle.chat_messages';
   static const String studyNotesKey = 'study_circle.notes';
+  static const String studyMaterialsKey = 'study_circle.materials';
 
   // Spacing tokens
   static const double spacingXs = 4;

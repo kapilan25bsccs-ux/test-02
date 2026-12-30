@@ -119,6 +119,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       appBar: AppBar(
         title: const Text('Shared Notes'),
         actions: [
+          IconButton(
+            tooltip: 'Study Materials',
+            onPressed: () => context.push(AppRoutes.materials),
+            icon: const Icon(Icons.folder_copy_outlined),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppConstants.spacingSm),
             child: TextButton.icon(

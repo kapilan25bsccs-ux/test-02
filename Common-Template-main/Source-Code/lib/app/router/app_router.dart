@@ -12,6 +12,8 @@ import 'package:study_circle/features/circles/presentation/screens/circles_scree
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
+import 'package:study_circle/features/materials/presentation/screens/add_material_screen.dart';
+import 'package:study_circle/features/materials/presentation/screens/study_materials_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/note_detail_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/notes_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/upload_note_screen.dart';
@@ -44,6 +46,8 @@ abstract final class AppRoutes {
   static const String notes = '/notes';
   static const String uploadNote = '/notes/upload';
   static const String noteDetail = '/notes/:noteId';
+  static const String materials = '/materials';
+  static const String addMaterial = '/materials/add';
   static const String subjects = '/subjects';
 
   static String notesForCirclePath(String circleId) =>
@@ -51,6 +55,9 @@ abstract final class AppRoutes {
   static String uploadNotePath({String? circleId}) =>
       circleId == null ? '/notes/upload' : '/notes/upload?circleId=$circleId';
   static String noteDetailPath(String noteId) => '/notes/$noteId';
+  static String addMaterialPath({String? subjectId}) => subjectId == null
+      ? '/materials/add'
+      : '/materials/add?subjectId=$subjectId';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -123,6 +130,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.noteDetail,
         builder: (context, state) => NoteDetailScreen(
           noteId: state.pathParameters['noteId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.materials,
+        builder: (context, state) => const StudyMaterialsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addMaterial,
+        builder: (context, state) => AddMaterialScreen(
+          initialSubjectId: state.uri.queryParameters['subjectId'],
         ),
       ),
       GoRoute(
