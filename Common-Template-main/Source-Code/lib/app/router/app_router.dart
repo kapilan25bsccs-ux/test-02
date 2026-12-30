@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/core/widgets/app_shell.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
+import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
 
 /// Named route path constants for StudyCircle.
 abstract final class AppRoutes {
+  static const String splash = '/';
   static const String home = '/home';
   static const String circles = '/circles';
   static const String focus = '/focus';
@@ -16,8 +19,12 @@ abstract final class AppRoutes {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -27,7 +34,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomeScreen(),
+                pageBuilder: (context, state) => CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  transitionDuration: const Duration(milliseconds: 450),
+                  transitionsBuilder: (context, animation, _, child) {
+                    return FadeTransition(opacity: animation, child: child);
+                  },
+                  child: const HomeScreen(),
+                ),
               ),
             ],
           ),
