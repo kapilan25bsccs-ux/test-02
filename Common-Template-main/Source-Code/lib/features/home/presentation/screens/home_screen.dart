@@ -227,7 +227,9 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: AppConstants.spacingSm),
               CirclePreviewCarousel(
                 circles: circles,
-                onCircleTap: () => context.go(AppRoutes.circles),
+                onCircleTap: (circle) => context.push(
+                  AppRoutes.circleDetailPath(circle.id),
+                ),
               ),
               const SizedBox(height: AppConstants.spacingLg),
               _SectionHeader(

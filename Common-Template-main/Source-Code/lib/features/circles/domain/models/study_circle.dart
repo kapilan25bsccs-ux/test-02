@@ -34,6 +34,9 @@ class StudyCircle {
 
   int get memberCount => memberIds.length;
 
+  int get spotsRemaining =>
+      (maxMembers - memberIds.length).clamp(0, maxMembers);
+
   bool get isFull => memberIds.length >= maxMembers;
 
   bool isMember(String? userId) =>

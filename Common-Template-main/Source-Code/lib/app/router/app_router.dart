@@ -5,6 +5,7 @@ import 'package:study_circle/core/widgets/app_shell.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/auth/presentation/screens/login_screen.dart';
 import 'package:study_circle/features/auth/presentation/screens/register_screen.dart';
+import 'package:study_circle/features/circles/presentation/screens/circle_detail_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
@@ -24,6 +25,9 @@ abstract final class AppRoutes {
   static const String home = '/home';
   static const String circles = '/circles';
   static const String createCircle = '/circles/create';
+  static const String circleDetail = '/circles/:circleId';
+
+  static String circleDetailPath(String circleId) => '/circles/$circleId';
   static const String focus = '/focus';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
@@ -97,6 +101,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.createCircle,
         builder: (context, state) => const CreateCircleScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.circleDetail,
+        builder: (context, state) => CircleDetailScreen(
+          circleId: state.pathParameters['circleId'] ?? '',
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

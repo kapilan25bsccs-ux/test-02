@@ -32,6 +32,7 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
   String? _selectedSubjectId;
   String _selectedClass = 'All';
   String _searchQuery = '';
+  bool _availableOnly = false;
 
   @override
   void dispose() {
@@ -65,6 +66,10 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
       }
 
       if (_selectedClass != 'All' && circle.classLevel != _selectedClass) {
+        return false;
+      }
+
+      if (_availableOnly && (circle.isMember(userId) || circle.isFull)) {
         return false;
       }
 
@@ -162,6 +167,8 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
     );
 
     final joinedCount = circles.where((c) => c.isMember(user?.id)).length;
+    final availableCount =
+        circles.where((c) => !c.isMember(user?.id) && !c.isFull).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -317,17 +324,34 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
               ),
               const SizedBox(height: AppConstants.spacingMd),
               // Active count & reset option.
-              Row(
+              Wrap(
+                spacing: AppConstants.spacingSm,
+                runSpacing: AppConstants.spacingXs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${filtered.length} ${filtered.length == 1 ? 'group' : 'groups'} found',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${filtered.length} ${filtered.length == 1 ? 'group' : 'groups'}',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: AppConstants.spacingSm),
+                      FilterChip(
+                        label: Text('Available ($availableCount)'),
+                        selected: _availableOnly,
+                        onSelected: (selected) {
+                          setState(() => _availableOnly = selected);
+                        },
+                      ),
+                    ],
                   ),
-                  const Spacer(),
                   if (_selectedSubjectId != null ||
                       _selectedClass != 'All' ||
+                      _availableOnly ||
                       _searchQuery.isNotEmpty)
                     TextButton(
                       onPressed: () {
@@ -335,6 +359,7 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
                         setState(() {
                           _selectedSubjectId = null;
                           _selectedClass = 'All';
+                          _availableOnly = false;
                           _searchQuery = '';
                         });
                       },
@@ -376,6 +401,9 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
                         circle: filtered[i],
                         isMember: filtered[i].isMember(user?.id),
                         isCreator: filtered[i].isCreator(user?.id),
+                        onTap: () => context.push(
+                          AppRoutes.circleDetailPath(filtered[i].id),
+                        ),
                         onToggleMembership: user == null
                             ? () {}
                             : () => _toggleMembership(filtered[i], user.id),

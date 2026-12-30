@@ -11,6 +11,7 @@ class StudyCircleCard extends StatelessWidget {
     required this.isMember,
     required this.isCreator,
     required this.onToggleMembership,
+    this.onTap,
     this.onDelete,
   });
 
@@ -18,6 +19,7 @@ class StudyCircleCard extends StatelessWidget {
   final bool isMember;
   final bool isCreator;
   final VoidCallback onToggleMembership;
+  final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
   @override
@@ -32,6 +34,7 @@ class StudyCircleCard extends StatelessWidget {
         : (circle.memberCount / circle.maxMembers).clamp(0.0, 1.0);
 
     return SectionCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(AppConstants.spacingMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +177,9 @@ class StudyCircleCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${circle.memberCount}/${circle.maxMembers} members',
+                      circle.isFull
+                          ? '${circle.memberCount}/${circle.maxMembers} members • Full'
+                          : '${circle.memberCount}/${circle.maxMembers} members • ${circle.spotsRemaining} left',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,

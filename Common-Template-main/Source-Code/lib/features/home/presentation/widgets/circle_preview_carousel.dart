@@ -12,7 +12,7 @@ class CirclePreviewCarousel extends StatelessWidget {
   });
 
   final List<StudyCircle> circles;
-  final VoidCallback onCircleTap;
+  final ValueChanged<StudyCircle> onCircleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,10 @@ class CirclePreviewCarousel extends StatelessWidget {
           final circle = circles[index];
           return SizedBox(
             width: 256,
-            child: _CircleCard(circle: circle, onTap: onCircleTap),
+            child: _CircleCard(
+              circle: circle,
+              onTap: () => onCircleTap(circle),
+            ),
           );
         },
       ),

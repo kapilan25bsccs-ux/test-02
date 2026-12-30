@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_circle/core/storage/local_storage_service.dart';
 import 'package:study_circle/features/auth/data/auth_repository.dart';
 import 'package:study_circle/features/circles/data/circles_repository.dart';
+import 'package:study_circle/features/circles/presentation/screens/circle_detail_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/circles/presentation/widgets/study_circle_card.dart';
@@ -194,5 +195,66 @@ void main() {
     createPosition.jumpTo(0);
     await tester.pumpAndSettle();
     expect(find.text('Please enter a group name'), findsOneWidget);
+  });
+
+  testWidgets('CircleDetailScreen shows group details, members, and join/leave', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await AuthRepository(LocalStorageService(prefs)).register(
+      fullName: 'Priya Sharma',
+      email: 'priya@university.edu',
+      department: 'Computer Science',
+      yearLevel: '3rd Year',
+      password: 'StudyPass12!',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: const MaterialApp(
+          home: CircleDetailScreen(circleId: 'seed_algo_cs3'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Group Details'), findsOneWidget);
+    expect(find.text('Graph & DP Problem Solvers'), findsOneWidget);
+    expect(find.text('About This Group'), findsOneWidget);
+    expect(find.text('3 spots left'), findsOneWidget);
+    expect(find.text('Join Study Circle'), findsOneWidget);
+
+    await tester.tap(find.text('Join Study Circle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave Group'), findsOneWidget);
+    expect(find.text("You're in this group"), findsOneWidget);
+
+    // Scroll to Members card and confirm the signed-in student appears.
+    final detailScroll = find
+        .descendant(
+          of: find.byType(CircleDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    tester.state<ScrollableState>(detailScroll).position.jumpTo(
+          tester
+              .state<ScrollableState>(detailScroll)
+              .position
+              .maxScrollExtent,
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('Priya Sharma (You)'), findsOneWidget);
+
+    // Dismiss snackbar and leave group to verify button switches back.
+    ScaffoldMessenger.of(tester.element(find.byType(CircleDetailScreen)))
+        .hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave Group'));
+    await tester.pumpAndSettle();
+    expect(find.text('Join Study Circle'), findsOneWidget);
   });
 }
