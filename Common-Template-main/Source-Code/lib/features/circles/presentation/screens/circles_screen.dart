@@ -404,6 +404,9 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
                         onTap: () => context.push(
                           AppRoutes.circleDetailPath(filtered[i].id),
                         ),
+                        onChatTap: () => context.push(
+                          AppRoutes.circleChatPath(filtered[i].id),
+                        ),
                         onToggleMembership: user == null
                             ? () {}
                             : () => _toggleMembership(filtered[i], user.id),

@@ -10,6 +10,7 @@ import 'package:study_circle/features/auth/presentation/providers/auth_provider.
 import 'package:study_circle/features/circles/data/circles_repository.dart';
 import 'package:study_circle/features/circles/domain/models/circle_member_profile.dart';
 import 'package:study_circle/features/circles/domain/models/study_circle.dart';
+import 'package:study_circle/features/circles/presentation/providers/chat_provider.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
 import 'package:study_circle/features/circles/presentation/widgets/member_profile_sheet.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
@@ -109,6 +110,7 @@ class CircleDetailScreen extends ConsumerWidget {
     final circles = ref.watch(circlesProvider);
     final user = ref.watch(authProvider).currentUser;
     final authRepository = ref.watch(authRepositoryProvider);
+    final chatMessages = ref.watch(chatProvider)[circleId] ?? const [];
 
     StudyCircle? circle;
     for (final item in circles) {
@@ -345,6 +347,59 @@ class CircleDetailScreen extends ConsumerWidget {
                             color: accent,
                             label: 'Created On',
                             value: formattedDate,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppConstants.spacingMd),
+                    // Group Chat preview card.
+                    SectionCard(
+                      onTap: () => context.push(
+                        AppRoutes.circleChatPath(resolvedCircle.id),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.forum_rounded,
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppConstants.spacingMd),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Group Chat (${chatMessages.length})',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  chatMessages.isNotEmpty
+                                      ? '${chatMessages.last.senderName}: ${chatMessages.last.text}'
+                                      : 'Start a conversation with your study group',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ],
                       ),

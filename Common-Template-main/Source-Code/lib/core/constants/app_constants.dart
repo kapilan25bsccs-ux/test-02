@@ -9,6 +9,7 @@ abstract final class AppConstants {
   static const String registeredStudentsKey = 'study_circle.registered_students';
   static const String currentStudentIdKey = 'study_circle.current_student_id';
   static const String studyCirclesKey = 'study_circle.circles';
+  static const String chatMessagesKey = 'study_circle.chat_messages';
 
   // Spacing tokens
   static const double spacingXs = 4;

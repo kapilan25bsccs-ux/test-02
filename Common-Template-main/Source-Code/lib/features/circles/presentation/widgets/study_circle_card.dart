@@ -12,6 +12,7 @@ class StudyCircleCard extends StatelessWidget {
     required this.isCreator,
     required this.onToggleMembership,
     this.onTap,
+    this.onChatTap,
     this.onDelete,
   });
 
@@ -20,6 +21,7 @@ class StudyCircleCard extends StatelessWidget {
   final bool isCreator;
   final VoidCallback onToggleMembership;
   final VoidCallback? onTap;
+  final VoidCallback? onChatTap;
   final VoidCallback? onDelete;
 
   @override
@@ -199,7 +201,19 @@ class StudyCircleCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppConstants.spacingMd),
-              if (isMember)
+              if (isMember) ...[
+                if (onChatTap != null) ...[
+                  IconButton.filledTonal(
+                    tooltip: 'Open group chat',
+                    onPressed: onChatTap,
+                    style: IconButton.styleFrom(
+                      backgroundColor: accent.withValues(alpha: 0.14),
+                      foregroundColor: accent,
+                    ),
+                    icon: const Icon(Icons.forum_outlined, size: 19),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 OutlinedButton.icon(
                   onPressed: onToggleMembership,
                   style: OutlinedButton.styleFrom(
@@ -212,8 +226,8 @@ class StudyCircleCard extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.check_rounded, size: 18),
                   label: const Text('Joined'),
-                )
-              else
+                ),
+              ] else
                 FilledButton.icon(
                   onPressed: circle.isFull ? null : onToggleMembership,
                   style: FilledButton.styleFrom(
