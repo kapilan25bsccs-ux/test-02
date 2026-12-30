@@ -36,6 +36,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    lint {
+        // AGP 9.3.1 / Kotlin 2.4.20 lint's CommentDetector calls Java 21's List.removeLast()
+        // and crashes under JDK 17 during plugin lintVitalAnalyzeRelease.
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 }
 
 kotlin {

@@ -1,24 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
-
-/// Preview item for a study circle displayed on the Home screen.
-class CirclePreview {
-  const CirclePreview({
-    required this.title,
-    required this.subject,
-    required this.members,
-    required this.nextSession,
-    required this.accentColor,
-    required this.icon,
-  });
-
-  final String title;
-  final String subject;
-  final int members;
-  final String nextSession;
-  final Color accentColor;
-  final IconData icon;
-}
 
 /// Interactive task item shown in Today's Study Plan on the Home screen.
 class StudyTaskItem {
@@ -89,33 +69,3 @@ final todayTasksProvider =
     NotifierProvider<TodayTasksNotifier, List<StudyTaskItem>>(
   TodayTasksNotifier.new,
 );
-
-/// Sample circles displayed in the Home preview carousel.
-final homeCirclePreviewsProvider = Provider<List<CirclePreview>>((ref) {
-  return const [
-    CirclePreview(
-      title: 'Algorithms & DS',
-      subject: 'Computer Science',
-      members: 8,
-      nextSession: 'Today, 6:00 PM',
-      accentColor: Color(0xFF4F46E5),
-      icon: Icons.account_tree_rounded,
-    ),
-    CirclePreview(
-      title: 'Linear Algebra Lab',
-      subject: 'Mathematics',
-      members: 5,
-      nextSession: 'Tomorrow, 4:30 PM',
-      accentColor: Color(0xFF0D9488),
-      icon: Icons.functions_rounded,
-    ),
-    CirclePreview(
-      title: 'UI/UX Design Jam',
-      subject: 'Design',
-      members: 6,
-      nextSession: 'Fri, 5:00 PM',
-      accentColor: Color(0xFFD97706),
-      icon: Icons.palette_rounded,
-    ),
-  ];
-});
