@@ -6,6 +6,7 @@ import 'package:study_circle/features/auth/presentation/providers/auth_provider.
 import 'package:study_circle/features/auth/presentation/screens/login_screen.dart';
 import 'package:study_circle/features/auth/presentation/screens/register_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circle_detail_screen.dart';
+import 'package:study_circle/features/circles/presentation/screens/circle_members_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
@@ -26,8 +27,11 @@ abstract final class AppRoutes {
   static const String circles = '/circles';
   static const String createCircle = '/circles/create';
   static const String circleDetail = '/circles/:circleId';
+  static const String circleMembers = '/circles/:circleId/members';
 
   static String circleDetailPath(String circleId) => '/circles/$circleId';
+  static String circleMembersPath(String circleId) =>
+      '/circles/$circleId/members';
   static const String focus = '/focus';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
@@ -105,6 +109,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.circleDetail,
         builder: (context, state) => CircleDetailScreen(
+          circleId: state.pathParameters['circleId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.circleMembers,
+        builder: (context, state) => CircleMembersScreen(
           circleId: state.pathParameters['circleId'] ?? '',
         ),
       ),

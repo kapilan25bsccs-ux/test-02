@@ -1,13 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:study_circle/app/router/app_router.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/empty_state_view.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
+import 'package:study_circle/features/auth/data/auth_repository.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/circles/data/circles_repository.dart';
+import 'package:study_circle/features/circles/domain/models/circle_member_profile.dart';
 import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
+import 'package:study_circle/features/circles/presentation/widgets/member_profile_sheet.dart';
+import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
 
 /// Displays complete details, schedule, member roster, and join/leave controls
 /// for a single [StudyCircle].
@@ -18,17 +23,6 @@ class CircleDetailScreen extends ConsumerWidget {
   });
 
   final String circleId;
-
-  static const _seededMemberNames = <String, String>{
-    'm1': 'Aarav Mehta',
-    'm2': 'Neha Verma',
-    'm3': 'Riya Kapoor',
-    'm4': 'Karthik Nair',
-    'm5': 'Divya Rao',
-    'm6': 'Rohan Iyer',
-    'm7': 'Ananya Das',
-    'm8': 'Vikram Singh',
-  };
 
   Future<void> _toggleMembership(
     BuildContext context,
@@ -108,35 +102,13 @@ class CircleDetailScreen extends ConsumerWidget {
     }
   }
 
-  String _resolveMemberName(
-    String memberId, {
-    required String? currentUserId,
-    required String? currentUserName,
-    required StudyCircle circle,
-  }) {
-    if (memberId == currentUserId && currentUserName != null) {
-      return '$currentUserName (You)';
-    }
-    if (memberId == circle.createdById) {
-      return circle.createdByName;
-    }
-    return _seededMemberNames[memberId] ?? 'Student Member';
-  }
-
-  String _initialsFor(String displayName) {
-    final clean = displayName.replaceAll(' (You)', '').trim();
-    final parts = clean.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return 'S';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final circles = ref.watch(circlesProvider);
     final user = ref.watch(authProvider).currentUser;
+    final authRepository = ref.watch(authRepositoryProvider);
 
     StudyCircle? circle;
     for (final item in circles) {
@@ -160,6 +132,11 @@ class CircleDetailScreen extends ConsumerWidget {
     final resolvedCircle = circle;
     final subject = resolvedCircle.subject;
     final accent = subject?.accentColor ?? colorScheme.primary;
+    final members = MemberProfileDirectory.resolveMembers(
+      circle: resolvedCircle,
+      currentUser: user,
+      authRepository: authRepository,
+    );
     final isMember = resolvedCircle.isMember(user?.id);
     final isCreator = resolvedCircle.isCreator(user?.id);
     final fillRatio = resolvedCircle.maxMembers == 0
@@ -386,17 +363,26 @@ class CircleDetailScreen extends ConsumerWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: AppConstants.spacingSm),
                               Text(
                                 '${resolvedCircle.memberCount}/${resolvedCircle.maxMembers}',
-                                style: theme.textTheme.labelLarge?.copyWith(
+                                style: theme.textTheme.labelMedium?.copyWith(
                                   color: accent,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () => context.push(
+                                  AppRoutes.circleMembersPath(
+                                    resolvedCircle.id,
+                                  ),
+                                ),
+                                child: const Text('View All'),
+                              ),
                             ],
                           ),
-                          const SizedBox(height: AppConstants.spacingSm),
+                          const SizedBox(height: AppConstants.spacingXs),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(999),
                             child: LinearProgressIndicator(
@@ -408,69 +394,72 @@ class CircleDetailScreen extends ConsumerWidget {
                                   AlwaysStoppedAnimation<Color>(accent),
                             ),
                           ),
-                          const SizedBox(height: AppConstants.spacingMd),
-                          for (var i = 0;
-                              i < resolvedCircle.memberIds.length;
-                              i++) ...[
+                          const SizedBox(height: AppConstants.spacingSm),
+                          Text(
+                            'Tap any member to view their student profile.',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: AppConstants.spacingXs),
+                          for (var i = 0; i < members.length; i++) ...[
                             if (i > 0) const Divider(height: 1),
-                            Builder(
-                              builder: (context) {
-                                final memberId = resolvedCircle.memberIds[i];
-                                final name = _resolveMemberName(
-                                  memberId,
-                                  currentUserId: user?.id,
-                                  currentUserName: user?.fullName,
-                                  circle: resolvedCircle,
-                                );
-                                final isMemberHost =
-                                    memberId == resolvedCircle.createdById ||
-                                        (resolvedCircle.createdById
-                                                .startsWith('seed_') &&
-                                            i == 0);
-                                return ListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  leading: CircleAvatar(
-                                    backgroundColor:
-                                        accent.withValues(alpha: 0.16),
-                                    child: Text(
-                                      _initialsFor(name),
-                                      style: TextStyle(
-                                        color: accent,
-                                        fontWeight: FontWeight.w700,
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              onTap: () => showMemberProfileSheet(
+                                context,
+                                member: members[i],
+                                circle: resolvedCircle,
+                              ),
+                              leading: ProfileAvatar(
+                                initials: members[i].initials,
+                                photoBytes: members[i].photoBytes,
+                                radius: 22,
+                                showBorder: false,
+                              ),
+                              title: Text(
+                                members[i].displayName,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${members[i].department} • ${members[i].yearLevel}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (members[i].isHost)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFD97706)
+                                            .withValues(alpha: 0.14),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        'Host',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: const Color(0xFFD97706),
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
-                                  title: Text(
-                                    name,
-                                    style:
-                                        theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  trailing: isMemberHost
-                                      ? Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFD97706)
-                                                .withValues(alpha: 0.14),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                          ),
-                                          child: Text(
-                                            'Host',
-                                            style: theme.textTheme.labelSmall
-                                                ?.copyWith(
-                                              color: const Color(0xFFD97706),
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        )
-                                      : null,
-                                );
-                              },
+                                ],
+                              ),
                             ),
                           ],
                         ],

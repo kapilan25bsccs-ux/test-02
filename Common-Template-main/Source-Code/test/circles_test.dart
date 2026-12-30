@@ -6,6 +6,7 @@ import 'package:study_circle/core/storage/local_storage_service.dart';
 import 'package:study_circle/features/auth/data/auth_repository.dart';
 import 'package:study_circle/features/circles/data/circles_repository.dart';
 import 'package:study_circle/features/circles/presentation/screens/circle_detail_screen.dart';
+import 'package:study_circle/features/circles/presentation/screens/circle_members_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/circles/presentation/widgets/study_circle_card.dart';
@@ -256,5 +257,50 @@ void main() {
     await tester.tap(find.text('Leave Group'));
     await tester.pumpAndSettle();
     expect(find.text('Join Study Circle'), findsOneWidget);
+  });
+
+  testWidgets('CircleMembersScreen displays group info, members, and profile sheet', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await AuthRepository(LocalStorageService(prefs)).register(
+      fullName: 'Priya Sharma',
+      email: 'priya@university.edu',
+      department: 'Computer Science',
+      yearLevel: '3rd Year',
+      password: 'StudyPass12!',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: const MaterialApp(
+          home: CircleMembersScreen(circleId: 'seed_algo_cs3'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Group Members'), findsOneWidget);
+    expect(find.text('Graph & DP Problem Solvers'), findsOneWidget);
+    expect(find.text('7 Members'), findsOneWidget);
+    expect(find.text('Aarav Mehta'), findsOneWidget);
+    expect(find.text('Neha Verma'), findsOneWidget);
+
+    // Search narrows member list.
+    await tester.enterText(find.byType(TextField), 'neha');
+    await tester.pumpAndSettle();
+    expect(find.text('1 Member'), findsOneWidget);
+    expect(find.text('Neha Verma'), findsOneWidget);
+
+    // Tapping a member opens their full student profile sheet with group info.
+    await tester.tap(find.text('Neha Verma'));
+    await tester.pumpAndSettle();
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('Mathematics • 2nd Year'), findsWidgets);
+    expect(find.text('Graph & DP Problem Solvers'), findsWidgets);
   });
 }

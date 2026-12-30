@@ -37,6 +37,14 @@ class AuthRepository {
     return null;
   }
 
+  StudentUser? getUserById(String id) {
+    final users = _loadUsers();
+    for (final user in users) {
+      if (user.id == id) return user;
+    }
+    return null;
+  }
+
   Future<StudentUser> register({
     required String fullName,
     required String email,
