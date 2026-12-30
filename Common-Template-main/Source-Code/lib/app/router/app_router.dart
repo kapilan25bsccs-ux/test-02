@@ -21,6 +21,7 @@ import 'package:study_circle/features/notes/presentation/screens/upload_note_scr
 import 'package:study_circle/features/planner/presentation/screens/planner_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
+import 'package:study_circle/features/progress/presentation/screens/progress_tracker_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_hub_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_play_screen.dart';
 import 'package:study_circle/features/quiz/presentation/screens/quiz_results_screen.dart';
@@ -60,6 +61,7 @@ abstract final class AppRoutes {
   static const String dailyStudy = '/daily-study';
   static const String sessions = '/sessions';
   static const String sessionDetail = '/sessions/:sessionId';
+  static const String progress = '/progress';
   static const String subjects = '/subjects';
 
   static String sessionsForCirclePath(String circleId) =>
@@ -191,6 +193,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SessionDetailScreen(
           sessionId: state.pathParameters['sessionId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.progress,
+        builder: (context, state) => const ProgressTrackerScreen(),
       ),
       GoRoute(
         path: AppRoutes.subjects,

@@ -298,6 +298,30 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingMd),
+                // Quick link to unified Learning Progress tracker.
+                SectionCard(
+                  onTap: () => context.push(AppRoutes.progress),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF059669).withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.insights_rounded,
+                        color: Color(0xFF059669),
+                      ),
+                    ),
+                    title: const Text('Learning Progress & History'),
+                    subtitle: const Text(
+                      'Completed goals, daily activities & quiz scores',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
                 // Selected Subjects card.
                 SectionCard(
                   child: Column(
