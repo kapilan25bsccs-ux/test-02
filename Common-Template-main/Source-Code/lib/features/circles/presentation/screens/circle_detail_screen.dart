@@ -13,6 +13,7 @@ import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/chat_provider.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
 import 'package:study_circle/features/circles/presentation/widgets/member_profile_sheet.dart';
+import 'package:study_circle/features/notes/presentation/providers/notes_provider.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
 
 /// Displays complete details, schedule, member roster, and join/leave controls
@@ -111,6 +112,10 @@ class CircleDetailScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).currentUser;
     final authRepository = ref.watch(authRepositoryProvider);
     final chatMessages = ref.watch(chatProvider)[circleId] ?? const [];
+    final circleNotes = ref
+        .watch(notesProvider)
+        .where((n) => n.circleId == circleId)
+        .toList();
 
     StudyCircle? circle;
     for (final item in circles) {
@@ -388,6 +393,59 @@ class CircleDetailScreen extends ConsumerWidget {
                                   chatMessages.isNotEmpty
                                       ? '${chatMessages.last.senderName}: ${chatMessages.last.text}'
                                       : 'Start a conversation with your study group',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppConstants.spacingMd),
+                    // Shared Notes preview card.
+                    SectionCard(
+                      onTap: () => context.push(
+                        AppRoutes.notesForCirclePath(resolvedCircle.id),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.auto_stories_rounded,
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppConstants.spacingMd),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Shared Notes (${circleNotes.length})',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  circleNotes.isNotEmpty
+                                      ? 'Latest: ${circleNotes.first.title}'
+                                      : 'Upload and share notes with this group',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),

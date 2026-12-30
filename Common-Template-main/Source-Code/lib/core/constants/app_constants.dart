@@ -10,6 +10,7 @@ abstract final class AppConstants {
   static const String currentStudentIdKey = 'study_circle.current_student_id';
   static const String studyCirclesKey = 'study_circle.circles';
   static const String chatMessagesKey = 'study_circle.chat_messages';
+  static const String studyNotesKey = 'study_circle.notes';
 
   // Spacing tokens
   static const double spacingXs = 4;

@@ -12,7 +12,9 @@ import 'package:study_circle/features/circles/presentation/screens/circles_scree
 import 'package:study_circle/features/circles/presentation/screens/create_circle_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
+import 'package:study_circle/features/notes/presentation/screens/note_detail_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/notes_screen.dart';
+import 'package:study_circle/features/notes/presentation/screens/upload_note_screen.dart';
 import 'package:study_circle/features/planner/presentation/screens/planner_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
@@ -40,7 +42,15 @@ abstract final class AppRoutes {
   static const String editProfile = '/profile/edit';
   static const String planner = '/planner';
   static const String notes = '/notes';
+  static const String uploadNote = '/notes/upload';
+  static const String noteDetail = '/notes/:noteId';
   static const String subjects = '/subjects';
+
+  static String notesForCirclePath(String circleId) =>
+      '/notes?circleId=$circleId';
+  static String uploadNotePath({String? circleId}) =>
+      circleId == null ? '/notes/upload' : '/notes/upload?circleId=$circleId';
+  static String noteDetailPath(String noteId) => '/notes/$noteId';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -99,7 +109,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.notes,
-        builder: (context, state) => const NotesScreen(),
+        builder: (context, state) => NotesScreen(
+          initialCircleId: state.uri.queryParameters['circleId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.uploadNote,
+        builder: (context, state) => UploadNoteScreen(
+          initialCircleId: state.uri.queryParameters['circleId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.noteDetail,
+        builder: (context, state) => NoteDetailScreen(
+          noteId: state.pathParameters['noteId'] ?? '',
+        ),
       ),
       GoRoute(
         path: AppRoutes.subjects,
