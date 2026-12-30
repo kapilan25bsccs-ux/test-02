@@ -6,6 +6,7 @@ import 'package:study_circle/app/theme/app_colors.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/core/widgets/study_circle_logo.dart';
+import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:study_circle/features/home/presentation/widgets/circle_preview_carousel.dart';
 import 'package:study_circle/features/home/presentation/widgets/feature_hub_grid.dart';
@@ -21,6 +22,7 @@ class HomeScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final tasks = ref.watch(todayTasksProvider);
     final circles = ref.watch(homeCirclePreviewsProvider);
+    final user = ref.watch(authProvider).currentUser;
     final completedCount = tasks.where((t) => t.isCompleted).length;
 
     return Scaffold(
@@ -42,7 +44,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  'Your study dashboard',
+                  user != null
+                      ? 'Hi, ${user.firstName}!'
+                      : 'Your study dashboard',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -65,11 +69,19 @@ class HomeScreen extends ConsumerWidget {
               icon: CircleAvatar(
                 radius: 16,
                 backgroundColor: colorScheme.primaryContainer,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 18,
-                  color: colorScheme.onPrimaryContainer,
-                ),
+                child: user != null
+                    ? Text(
+                        user.initials,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    : Icon(
+                        Icons.person_rounded,
+                        size: 18,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
               ),
             ),
           ),

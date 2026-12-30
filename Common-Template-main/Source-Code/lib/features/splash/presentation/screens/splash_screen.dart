@@ -1,33 +1,33 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/app/router/app_router.dart';
 import 'package:study_circle/app/theme/app_colors.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/study_circle_logo.dart';
+import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 
 /// Professional animated splash screen for StudyCircle.
 ///
 /// Displays the custom StudyCircle emblem, brand wordmark, tagline,
 /// subtle orbital ring + pulsing dots loader, and transitions smoothly
-/// to the home dashboard.
-class SplashScreen extends StatefulWidget {
+/// to the Home dashboard (if signed in) or Login screen.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({
     super.key,
     this.displayDuration = const Duration(milliseconds: 2400),
-    this.nextRoute = AppRoutes.home,
   });
 
   final Duration displayDuration;
-  final String nextRoute;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceController;
   late final AnimationController _loaderController;
@@ -99,7 +99,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   void _navigateNext() {
     if (!mounted) return;
-    context.go(widget.nextRoute);
+    final isAuthenticated = ref.read(authProvider).isAuthenticated;
+    context.go(isAuthenticated ? AppRoutes.home : AppRoutes.login);
   }
 
   @override

@@ -6,6 +6,8 @@ abstract final class AppConstants {
 
   // Local storage keys (SharedPreferences)
   static const String themeModeKey = 'study_circle.theme_mode';
+  static const String registeredStudentsKey = 'study_circle.registered_students';
+  static const String currentStudentIdKey = 'study_circle.current_student_id';
 
   // Spacing tokens
   static const double spacingXs = 4;

@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/core/widgets/app_shell.dart';
+import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/auth/presentation/screens/login_screen.dart';
+import 'package:study_circle/features/auth/presentation/screens/register_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circles_screen.dart';
 import 'package:study_circle/features/focus/presentation/screens/focus_screen.dart';
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
@@ -13,6 +16,8 @@ import 'package:study_circle/features/splash/presentation/screens/splash_screen.
 /// Named route path constants for StudyCircle.
 abstract final class AppRoutes {
   static const String splash = '/';
+  static const String login = '/login';
+  static const String register = '/register';
   static const String home = '/home';
   static const String circles = '/circles';
   static const String focus = '/focus';
@@ -24,10 +29,48 @@ abstract final class AppRoutes {
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      if (location == AppRoutes.splash) return null;
+
+      final isAuthenticated = ref.read(authProvider).isAuthenticated;
+      final isAuthRoute =
+          location == AppRoutes.login || location == AppRoutes.register;
+
+      if (!isAuthenticated && !isAuthRoute) {
+        return AppRoutes.login;
+      }
+      if (isAuthenticated && isAuthRoute) {
+        return AppRoutes.home;
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 350),
+          transitionsBuilder: (context, animation, _, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: const LoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 350),
+          transitionsBuilder: (context, animation, _, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: const RegisterScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.planner,
