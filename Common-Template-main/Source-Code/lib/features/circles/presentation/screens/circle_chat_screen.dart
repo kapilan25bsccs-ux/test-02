@@ -14,6 +14,9 @@ import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/chat_provider.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
 import 'package:study_circle/features/circles/presentation/widgets/member_profile_sheet.dart';
+import 'package:study_circle/features/leaderboard/data/kudos_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
 
 /// Full group chat interface for a [StudyCircle].
@@ -76,6 +79,12 @@ class _CircleChatScreenState extends ConsumerState<CircleChatScreen> {
           senderId: senderId,
           senderName: senderName,
           text: text,
+        );
+    await ref.read(pointsLedgerProvider.notifier).awardPoints(
+          studentId: senderId,
+          studentName: senderName,
+          reason: PointAwardReason.chatMessage,
+          description: 'Posted in "${circle.name}" chat',
         );
     _scrollToBottom();
   }
@@ -375,6 +384,32 @@ class _CircleChatScreenState extends ConsumerState<CircleChatScreen> {
                                           circle: resolvedCircle,
                                         )
                                     : null,
+                                onMarkHelpful: !isOwn
+                                    ? () async {
+                                        await ref
+                                            .read(kudosProvider.notifier)
+                                            .giveHelpfulVote(msg.senderId);
+                                        await ref
+                                            .read(pointsLedgerProvider.notifier)
+                                            .awardPoints(
+                                              studentId: msg.senderId,
+                                              studentName: msg.senderName,
+                                              reason: PointAwardReason
+                                                  .peerHelpfulVote,
+                                              description:
+                                                  'Helpful message in "${resolvedCircle.name}"',
+                                            );
+                                        if (context.mounted) {
+                                          showPointsAwardedSnackBar(
+                                            context,
+                                            points: PointAwardReason
+                                                .peerHelpfulVote.defaultPoints,
+                                            message:
+                                                'Helpful vote sent to ${msg.senderName}!',
+                                          );
+                                        }
+                                      }
+                                    : null,
                                 onLongPress: isOwn
                                     ? () => _confirmDeleteMessage(msg, user.id)
                                     : null,
@@ -563,6 +598,7 @@ class _MessageBubble extends StatelessWidget {
     required this.timeLabel,
     this.photoBytes,
     this.onAvatarTap,
+    this.onMarkHelpful,
     this.onLongPress,
   });
 
@@ -573,6 +609,7 @@ class _MessageBubble extends StatelessWidget {
   final String timeLabel;
   final Uint8List? photoBytes;
   final VoidCallback? onAvatarTap;
+  final VoidCallback? onMarkHelpful;
   final VoidCallback? onLongPress;
 
   @override
@@ -655,14 +692,52 @@ class _MessageBubble extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          timeLabel,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
-                            color: isOwn
-                                ? Colors.white.withValues(alpha: 0.78)
-                                : colorScheme.onSurfaceVariant,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              timeLabel,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                color: isOwn
+                                    ? Colors.white.withValues(alpha: 0.78)
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            if (!isOwn && onMarkHelpful != null) ...[
+                              const SizedBox(width: 8),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: onMarkHelpful,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 1,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.thumb_up_alt_outlined,
+                                        size: 12,
+                                        color: accentColor,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        'Helpful',
+                                        style:
+                                            theme.textTheme.labelSmall?.copyWith(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: accentColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ],
                     ),

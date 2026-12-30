@@ -5,6 +5,8 @@ import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
 
 class CreateCircleScreen extends ConsumerStatefulWidget {
@@ -82,11 +84,18 @@ class _CreateCircleScreenState extends ConsumerState<CreateCircleScreen> {
             creatorName: user.fullName,
           );
 
+      await ref.read(pointsLedgerProvider.notifier).awardPoints(
+            studentId: user.id,
+            studentName: user.fullName,
+            reason: PointAwardReason.circleCreated,
+            description: 'Created study circle "${_nameController.text.trim()}"',
+          );
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Created "${_nameController.text.trim()}"!'),
-          ),
+        showPointsAwardedSnackBar(
+          context,
+          points: PointAwardReason.circleCreated.defaultPoints,
+          message: 'Created "${_nameController.text.trim()}"!',
         );
         context.pop();
       }

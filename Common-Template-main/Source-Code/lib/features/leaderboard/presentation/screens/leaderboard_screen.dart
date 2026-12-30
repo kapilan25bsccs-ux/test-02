@@ -7,7 +7,9 @@ import 'package:study_circle/features/auth/presentation/providers/auth_provider.
 import 'package:study_circle/features/circles/presentation/providers/chat_provider.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
 import 'package:study_circle/features/leaderboard/data/kudos_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
 import 'package:study_circle/features/leaderboard/domain/models/helpfulness_entry.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/materials/presentation/providers/materials_provider.dart';
 import 'package:study_circle/features/notes/presentation/providers/notes_provider.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
@@ -31,6 +33,9 @@ class LeaderboardScreen extends ConsumerWidget {
     final circles = ref.watch(circlesProvider);
     final chatThreads = ref.watch(chatProvider);
     final extraKudos = ref.watch(kudosProvider);
+    final awards = ref.watch(pointsLedgerProvider);
+    final bonusPoints =
+        ref.read(pointsLedgerProvider.notifier).bonusPointsByStudent();
 
     final rankings = HelpfulnessCalculator.buildRankings(
       currentUser: user,
@@ -40,6 +45,7 @@ class LeaderboardScreen extends ConsumerWidget {
       circles: circles,
       chatThreads: chatThreads,
       extraKudos: extraKudos,
+      extraBonusPoints: bonusPoints,
     );
 
     final topThree = rankings.take(3).toList();
@@ -246,6 +252,15 @@ class LeaderboardScreen extends ConsumerWidget {
                           label: 'Create Circle +${HelpfulnessWeights.circleCreated}',
                         ),
                         _PointPill(
+                          label: 'Complete Goal +${HelpfulnessWeights.goalCompleted}',
+                        ),
+                        _PointPill(
+                          label: 'Finish Quiz +${HelpfulnessWeights.quizCompleted}',
+                        ),
+                        _PointPill(
+                          label: 'Daily Activity +${HelpfulnessWeights.activityCompleted}',
+                        ),
+                        _PointPill(
                           label: 'Peer Kudos +${HelpfulnessWeights.peerHelpfulVote}',
                         ),
                         _PointPill(
@@ -274,23 +289,122 @@ class LeaderboardScreen extends ConsumerWidget {
                           await ref
                               .read(kudosProvider.notifier)
                               .giveHelpfulVote(rankings[i].studentId);
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                              ..clearSnackBars()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Awarded +${HelpfulnessWeights.peerHelpfulVote} helpful points to ${rankings[i].fullName}!',
-                                  ),
-                                ),
+                          await ref
+                              .read(pointsLedgerProvider.notifier)
+                              .awardPoints(
+                                studentId: rankings[i].studentId,
+                                studentName: rankings[i].fullName,
+                                reason: PointAwardReason.peerHelpfulVote,
+                                description: 'Received helpful peer kudos',
                               );
+                          if (context.mounted) {
+                            showPointsAwardedSnackBar(
+                              context,
+                              points: HelpfulnessWeights.peerHelpfulVote,
+                              message:
+                                  'Awarded helpful points to ${rankings[i].fullName}!',
+                            );
                           }
                         },
+                ),
+              ],
+              if (awards.isNotEmpty) ...[
+                const SizedBox(height: AppConstants.spacingLg),
+                Text(
+                  'Recent Point Awards',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingSm),
+                SectionCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.spacingMd,
+                    vertical: AppConstants.spacingSm,
+                  ),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < awards.take(8).length; i++) ...[
+                        if (i > 0) const Divider(height: 1),
+                        _PointAwardRow(award: awards[i]),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PointAwardRow extends StatelessWidget {
+  const _PointAwardRow({required this.award});
+
+  final PointAward award;
+
+  String _formatAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
+    if (diff.inDays < 1) return '${diff.inHours}h ago';
+    return '${diff.inDays}d ago';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final tone = award.reason.color;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: tone.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(award.reason.icon, color: tone, size: 19),
+          ),
+          const SizedBox(width: AppConstants.spacingSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  award.studentName,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${award.description} • ${_formatAgo(award.awardedAt)}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '+${award.points} pts',
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: tone,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
     );
   }

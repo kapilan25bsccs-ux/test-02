@@ -10,6 +10,8 @@ import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/notes/presentation/providers/notes_provider.dart';
 import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
 
@@ -170,11 +172,18 @@ class _UploadNoteScreenState extends ConsumerState<UploadNoteScreen> {
             attachmentBase64: _attachmentBase64,
           );
 
+      await ref.read(pointsLedgerProvider.notifier).awardPoints(
+            studentId: user.id,
+            studentName: user.fullName,
+            reason: PointAwardReason.noteShared,
+            description: 'Shared note "${_titleController.text.trim()}"',
+          );
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Shared "${_titleController.text.trim()}"!'),
-          ),
+        showPointsAwardedSnackBar(
+          context,
+          points: PointAwardReason.noteShared.defaultPoints,
+          message: 'Shared "${_titleController.text.trim()}"!',
         );
         context.pop();
       }

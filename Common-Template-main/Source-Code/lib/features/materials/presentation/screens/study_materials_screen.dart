@@ -6,6 +6,9 @@ import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/empty_state_view.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/leaderboard/data/kudos_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/materials/domain/models/study_material.dart';
 import 'package:study_circle/features/materials/presentation/providers/materials_provider.dart';
 import 'package:study_circle/features/materials/presentation/widgets/material_viewer_sheet.dart';
@@ -371,6 +374,32 @@ class _StudyMaterialsScreenState extends ConsumerState<StudyMaterialsScreen> {
                           onToggleBookmark: () => ref
                               .read(materialsProvider.notifier)
                               .toggleBookmark(doc.id),
+                          onMarkHelpful: user != null && !doc.isOwner(user.id)
+                              ? () async {
+                                  await ref
+                                      .read(kudosProvider.notifier)
+                                      .giveHelpfulVote(doc.uploadedById);
+                                  await ref
+                                      .read(pointsLedgerProvider.notifier)
+                                      .awardPoints(
+                                        studentId: doc.uploadedById,
+                                        studentName: doc.uploadedByName,
+                                        reason:
+                                            PointAwardReason.peerHelpfulVote,
+                                        description:
+                                            'Marked "${doc.title}" helpful',
+                                      );
+                                  if (context.mounted) {
+                                    showPointsAwardedSnackBar(
+                                      context,
+                                      points: PointAwardReason
+                                          .peerHelpfulVote.defaultPoints,
+                                      message:
+                                          'Awarded helpful points to ${doc.uploadedByName}!',
+                                    );
+                                  }
+                                }
+                              : null,
                           onDelete: user != null && doc.isOwner(user.id)
                               ? () => _confirmDelete(doc, user.id)
                               : null,

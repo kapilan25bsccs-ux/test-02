@@ -11,6 +11,7 @@ Future<void> showMaterialViewerSheet(
   required StudyMaterial material,
   required bool isOwner,
   required VoidCallback onToggleBookmark,
+  VoidCallback? onMarkHelpful,
   VoidCallback? onDelete,
 }) {
   return showModalBottomSheet<void>(
@@ -192,6 +193,17 @@ Future<void> showMaterialViewerSheet(
                       ),
                     ),
                   ),
+                  if (!isOwner && onMarkHelpful != null) ...[
+                    const SizedBox(width: AppConstants.spacingSm),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        onMarkHelpful();
+                      },
+                      icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
+                      label: const Text('Helpful'),
+                    ),
+                  ],
                   if (isOwner && onDelete != null) ...[
                     const SizedBox(width: AppConstants.spacingSm),
                     IconButton.outlined(

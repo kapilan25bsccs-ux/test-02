@@ -4,6 +4,8 @@ import 'package:study_circle/app/theme/app_colors.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/empty_state_view.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/planner/domain/models/weekly_goal.dart';
 import 'package:study_circle/features/planner/presentation/providers/goals_provider.dart';
 import 'package:study_circle/features/planner/presentation/widgets/goal_form_sheet.dart';
@@ -407,15 +409,63 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         const SizedBox(height: AppConstants.spacingMd),
                       WeeklyGoalCard(
                         goal: filtered[i],
-                        onIncrement: () => ref
-                            .read(goalsProvider.notifier)
-                            .adjustProgress(id: filtered[i].id, delta: 1),
+                        onIncrement: () async {
+                          final wasDone = filtered[i].isCompleted;
+                          await ref
+                              .read(goalsProvider.notifier)
+                              .adjustProgress(id: filtered[i].id, delta: 1);
+                          final nowDone =
+                              !wasDone && (filtered[i].completedValue + 1 >= filtered[i].targetValue);
+                          final user = ref.read(authProvider).currentUser;
+                          if (nowDone && user != null) {
+                            await ref
+                                .read(pointsLedgerProvider.notifier)
+                                .awardPoints(
+                                  studentId: user.id,
+                                  studentName: user.fullName,
+                                  reason: PointAwardReason.goalCompleted,
+                                  description:
+                                      'Completed goal "${filtered[i].title}"',
+                                );
+                            if (context.mounted) {
+                              showPointsAwardedSnackBar(
+                                context,
+                                points:
+                                    PointAwardReason.goalCompleted.defaultPoints,
+                                message: 'Goal completed!',
+                              );
+                            }
+                          }
+                        },
                         onDecrement: () => ref
                             .read(goalsProvider.notifier)
                             .adjustProgress(id: filtered[i].id, delta: -1),
-                        onToggleComplete: () => ref
-                            .read(goalsProvider.notifier)
-                            .toggleComplete(filtered[i].id),
+                        onToggleComplete: () async {
+                          final wasDone = filtered[i].isCompleted;
+                          await ref
+                              .read(goalsProvider.notifier)
+                              .toggleComplete(filtered[i].id);
+                          final user = ref.read(authProvider).currentUser;
+                          if (!wasDone && user != null) {
+                            await ref
+                                .read(pointsLedgerProvider.notifier)
+                                .awardPoints(
+                                  studentId: user.id,
+                                  studentName: user.fullName,
+                                  reason: PointAwardReason.goalCompleted,
+                                  description:
+                                      'Completed goal "${filtered[i].title}"',
+                                );
+                            if (context.mounted) {
+                              showPointsAwardedSnackBar(
+                                context,
+                                points:
+                                    PointAwardReason.goalCompleted.defaultPoints,
+                                message: 'Goal completed!',
+                              );
+                            }
+                          }
+                        },
                         onEdit: () => _openEditGoal(filtered[i]),
                         onDelete: () => _confirmDelete(filtered[i]),
                       ),

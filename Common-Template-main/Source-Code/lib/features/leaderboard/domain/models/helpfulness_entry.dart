@@ -14,6 +14,9 @@ abstract final class HelpfulnessWeights {
   static const int materialUploaded = 25;
   static const int sessionHosted = 30;
   static const int circleCreated = 15;
+  static const int goalCompleted = 15;
+  static const int quizCompleted = 15;
+  static const int activityCompleted = 10;
   static const int chatMessage = 5;
   static const int peerHelpfulVote = 10;
 }
@@ -33,6 +36,7 @@ class StudentHelpfulnessEntry {
     required this.circlesCreatedCount,
     required this.messagesCount,
     required this.helpfulVotes,
+    this.bonusPoints = 0,
     required this.isCurrentUser,
     this.photoBytes,
   });
@@ -49,6 +53,7 @@ class StudentHelpfulnessEntry {
   final int circlesCreatedCount;
   final int messagesCount;
   final int helpfulVotes;
+  final int bonusPoints;
   final bool isCurrentUser;
   final Uint8List? photoBytes;
 
@@ -79,6 +84,7 @@ class StudentHelpfulnessEntry {
     if (sessionsHostedCount > 0) parts.add('$sessionsHostedCount sessions');
     if (messagesCount > 0) parts.add('$messagesCount msgs');
     if (helpfulVotes > 0) parts.add('$helpfulVotes kudos');
+    if (bonusPoints > 0) parts.add('+$bonusPoints bonus');
     if (parts.isEmpty) return 'Ready to help peers';
     return parts.join(' • ');
   }
@@ -107,6 +113,7 @@ abstract final class HelpfulnessCalculator {
     required List<StudyCircle> circles,
     required Map<String, List<ChatMessage>> chatThreads,
     required Map<String, int> extraKudos,
+    Map<String, int> extraBonusPoints = const {},
   }) {
     final ids = <String>{
       ..._seededProfiles.keys,
@@ -158,13 +165,15 @@ abstract final class HelpfulnessCalculator {
       final cCount = circlesCount[id] ?? 0;
       final msgCount = messagesCount[id] ?? 0;
       final votes = (seeded?.baseVotes ?? 0) + (extraKudos[id] ?? 0);
+      final bonus = extraBonusPoints[id] ?? 0;
 
       final points = nCount * HelpfulnessWeights.noteShared +
           mCount * HelpfulnessWeights.materialUploaded +
           sCount * HelpfulnessWeights.sessionHosted +
           cCount * HelpfulnessWeights.circleCreated +
           msgCount * HelpfulnessWeights.chatMessage +
-          votes * HelpfulnessWeights.peerHelpfulVote;
+          votes * HelpfulnessWeights.peerHelpfulVote +
+          bonus;
 
       rawEntries.add(
         StudentHelpfulnessEntry(
@@ -183,6 +192,7 @@ abstract final class HelpfulnessCalculator {
           circlesCreatedCount: cCount,
           messagesCount: msgCount,
           helpfulVotes: votes,
+          bonusPoints: bonus,
           isCurrentUser: isSelf,
           photoBytes: isSelf ? currentUser.photoBytes : null,
         ),
@@ -217,6 +227,7 @@ abstract final class HelpfulnessCalculator {
           circlesCreatedCount: e.circlesCreatedCount,
           messagesCount: e.messagesCount,
           helpfulVotes: e.helpfulVotes,
+          bonusPoints: e.bonusPoints,
           isCurrentUser: e.isCurrentUser,
           photoBytes: e.photoBytes,
         ),

@@ -8,6 +8,8 @@ import 'package:study_circle/features/auth/presentation/providers/auth_provider.
 import 'package:study_circle/features/daily_study/domain/models/daily_activity.dart';
 import 'package:study_circle/features/daily_study/presentation/providers/daily_activity_provider.dart';
 import 'package:study_circle/features/daily_study/presentation/widgets/activity_form_sheet.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/planner/domain/models/weekly_goal.dart';
 import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
 
@@ -534,9 +536,32 @@ class _DailyStudyScreenState extends ConsumerState<DailyStudyScreen> {
                         const SizedBox(height: AppConstants.spacingSm),
                       _ActivityCard(
                         activity: visibleActivities[i],
-                        onToggle: () => ref
-                            .read(dailyActivitiesProvider.notifier)
-                            .toggleCompleted(visibleActivities[i].id),
+                        onToggle: () async {
+                          final wasDone = visibleActivities[i].isCompleted;
+                          await ref
+                              .read(dailyActivitiesProvider.notifier)
+                              .toggleCompleted(visibleActivities[i].id);
+                          final user = ref.read(authProvider).currentUser;
+                          if (!wasDone && user != null) {
+                            await ref
+                                .read(pointsLedgerProvider.notifier)
+                                .awardPoints(
+                                  studentId: user.id,
+                                  studentName: user.fullName,
+                                  reason: PointAwardReason.activityCompleted,
+                                  description:
+                                      'Finished "${visibleActivities[i].title}"',
+                                );
+                            if (context.mounted) {
+                              showPointsAwardedSnackBar(
+                                context,
+                                points: PointAwardReason
+                                    .activityCompleted.defaultPoints,
+                                message: 'Activity completed!',
+                              );
+                            }
+                          }
+                        },
                         onEdit: () => _openEditActivity(visibleActivities[i]),
                         onDelete: () => _confirmDelete(visibleActivities[i]),
                       ),

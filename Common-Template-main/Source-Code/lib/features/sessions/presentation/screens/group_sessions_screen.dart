@@ -8,6 +8,8 @@ import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/sessions/domain/models/group_session.dart';
 import 'package:study_circle/features/sessions/presentation/providers/sessions_provider.dart';
 import 'package:study_circle/features/sessions/presentation/widgets/session_form_sheet.dart';
@@ -64,13 +66,20 @@ class _GroupSessionsScreenState extends ConsumerState<GroupSessionsScreen> {
           creatorName: user.fullName,
         );
 
+    await ref.read(pointsLedgerProvider.notifier).awardPoints(
+          studentId: user.id,
+          studentName: user.fullName,
+          reason: PointAwardReason.sessionHosted,
+          description: 'Scheduled session "${result.title}"',
+        );
+
     if (mounted) {
       setState(() => _filter = _SessionFilter.upcoming);
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(content: Text('Scheduled "${result.title}"!')),
-        );
+      showPointsAwardedSnackBar(
+        context,
+        points: PointAwardReason.sessionHosted.defaultPoints,
+        message: 'Scheduled "${result.title}"!',
+      );
     }
   }
 

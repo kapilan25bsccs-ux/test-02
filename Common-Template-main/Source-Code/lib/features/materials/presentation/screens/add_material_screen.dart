@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/materials/domain/models/study_material.dart';
 import 'package:study_circle/features/materials/presentation/providers/materials_provider.dart';
 import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
@@ -150,11 +152,18 @@ class _AddMaterialScreenState extends ConsumerState<AddMaterialScreen> {
             uploadedByName: user.fullName,
           );
 
+      await ref.read(pointsLedgerProvider.notifier).awardPoints(
+            studentId: user.id,
+            studentName: user.fullName,
+            reason: PointAwardReason.materialUploaded,
+            description: 'Uploaded "${_titleController.text.trim()}"',
+          );
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Added "${_titleController.text.trim()}"!'),
-          ),
+        showPointsAwardedSnackBar(
+          context,
+          points: PointAwardReason.materialUploaded.defaultPoints,
+          message: 'Uploaded "${_titleController.text.trim()}"!',
         );
         context.pop();
       }

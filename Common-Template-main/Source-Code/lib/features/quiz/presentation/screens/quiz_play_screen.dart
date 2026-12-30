@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:study_circle/core/constants/app_constants.dart';
 import 'package:study_circle/core/widgets/empty_state_view.dart';
 import 'package:study_circle/core/widgets/section_card.dart';
+import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/quiz/data/quiz_repository.dart';
 import 'package:study_circle/features/quiz/domain/models/study_quiz.dart';
 import 'package:study_circle/features/quiz/presentation/providers/quiz_provider.dart';
@@ -83,6 +86,17 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       totalQuestions: quiz.questions.length,
       chosenAnswers: answersSnapshot,
     );
+
+    final user = ref.read(authProvider).currentUser;
+    if (user != null) {
+      await ref.read(pointsLedgerProvider.notifier).awardPoints(
+            studentId: user.id,
+            studentName: user.fullName,
+            reason: PointAwardReason.quizCompleted,
+            description:
+                'Completed "${quiz.title}" ($_score/${quiz.questions.length})',
+          );
+    }
 
     if (mounted) {
       setState(() {

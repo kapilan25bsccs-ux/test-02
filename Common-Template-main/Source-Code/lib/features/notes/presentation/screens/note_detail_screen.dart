@@ -9,6 +9,9 @@ import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/circles/domain/models/study_circle.dart';
 import 'package:study_circle/features/circles/presentation/providers/circles_provider.dart';
+import 'package:study_circle/features/leaderboard/data/kudos_provider.dart';
+import 'package:study_circle/features/leaderboard/data/points_ledger_provider.dart';
+import 'package:study_circle/features/leaderboard/domain/models/point_award.dart';
 import 'package:study_circle/features/notes/domain/models/study_note.dart';
 import 'package:study_circle/features/notes/presentation/providers/notes_provider.dart';
 
@@ -337,6 +340,33 @@ class NoteDetailScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+              ],
+              if (!isAuthor && user != null) ...[
+                const SizedBox(height: AppConstants.spacingMd),
+                FilledButton.tonalIcon(
+                  onPressed: () async {
+                    await ref
+                        .read(kudosProvider.notifier)
+                        .giveHelpfulVote(resolvedNote.authorId);
+                    await ref.read(pointsLedgerProvider.notifier).awardPoints(
+                          studentId: resolvedNote.authorId,
+                          studentName: resolvedNote.authorName,
+                          reason: PointAwardReason.peerHelpfulVote,
+                          description:
+                              'Marked note "${resolvedNote.title}" helpful',
+                        );
+                    if (context.mounted) {
+                      showPointsAwardedSnackBar(
+                        context,
+                        points: PointAwardReason.peerHelpfulVote.defaultPoints,
+                        message:
+                            'Awarded helpful points to ${resolvedNote.authorName}!',
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.thumb_up_alt_outlined),
+                  label: const Text('Mark Note Helpful (+10 pts)'),
                 ),
               ],
             ],
