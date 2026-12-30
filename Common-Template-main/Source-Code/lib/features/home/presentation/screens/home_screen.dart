@@ -69,19 +69,24 @@ class HomeScreen extends ConsumerWidget {
               icon: CircleAvatar(
                 radius: 16,
                 backgroundColor: colorScheme.primaryContainer,
-                child: user != null
-                    ? Text(
-                        user.initials,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    : Icon(
-                        Icons.person_rounded,
-                        size: 18,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                backgroundImage: user?.photoBytes != null
+                    ? MemoryImage(user!.photoBytes!)
+                    : null,
+                child: user?.photoBytes != null
+                    ? null
+                    : user != null
+                        ? Text(
+                            user.initials,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          )
+                        : Icon(
+                            Icons.person_rounded,
+                            size: 18,
+                            color: colorScheme.onPrimaryContainer,
+                          ),
               ),
             ),
           ),

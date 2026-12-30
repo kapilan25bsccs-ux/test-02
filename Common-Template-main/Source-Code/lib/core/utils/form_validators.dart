@@ -5,6 +5,8 @@ abstract final class FormValidators {
   static final RegExp _upperPattern = RegExp(r'[A-Z]');
   static final RegExp _lowerPattern = RegExp(r'[a-z]');
   static final RegExp _digitPattern = RegExp(r'[0-9]');
+  static final RegExp _phonePattern = RegExp(r'^[0-9+\-\s()]{7,20}$');
+  static final RegExp _studentIdPattern = RegExp(r'^[a-zA-Z0-9\-_/]{3,24}$');
 
   static String? fullName(String? value) {
     final trimmed = value?.trim() ?? '';
@@ -71,6 +73,24 @@ abstract final class FormValidators {
     }
     if (value != original) {
       return 'Passwords do not match';
+    }
+    return null;
+  }
+
+  static String? optionalPhone(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    if (!_phonePattern.hasMatch(trimmed)) {
+      return 'Enter a valid phone number';
+    }
+    return null;
+  }
+
+  static String? optionalStudentId(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    if (!_studentIdPattern.hasMatch(trimmed)) {
+      return 'Use 3-24 letters, numbers, or hyphens';
     }
     return null;
   }

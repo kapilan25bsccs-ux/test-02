@@ -23,4 +23,38 @@ abstract final class AppConstants {
   static const double radiusMd = 12;
   static const double radiusLg = 16;
   static const double radiusXl = 24;
+
+  // Shared academic profile options
+  static const List<String> departments = <String>[
+    'Computer Science',
+    'Data Science',
+    'Mathematics',
+    'Electronics & ECE',
+    'Mechanical',
+    'Civil',
+    'Design',
+    'Business',
+    'Other',
+  ];
+
+  static const List<String> yearLevels = <String>[
+    '1st Year',
+    '2nd Year',
+    '3rd Year',
+    '4th Year',
+    'Graduate',
+  ];
+
+  static const List<String> studyInterests = <String>[
+    'Algorithms',
+    'AI & ML',
+    'Web Dev',
+    'Mobile Dev',
+    'Data Science',
+    'Mathematics',
+    'UI/UX Design',
+    'Cybersecurity',
+    'Databases',
+    'Cloud',
+  ];
 }

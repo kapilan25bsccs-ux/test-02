@@ -16,26 +16,6 @@ class RegisterScreen extends ConsumerStatefulWidget {
 }
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
-  static const _departments = <String>[
-    'Computer Science',
-    'Data Science',
-    'Mathematics',
-    'Electronics & ECE',
-    'Mechanical',
-    'Civil',
-    'Design',
-    'Business',
-    'Other',
-  ];
-
-  static const _yearLevels = <String>[
-    '1st Year',
-    '2nd Year',
-    '3rd Year',
-    '4th Year',
-    'Graduate',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -149,7 +129,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 prefixIcon: Icon(Icons.school_outlined),
               ),
               items: [
-                for (final dept in _departments)
+                for (final dept in AppConstants.departments)
                   DropdownMenuItem(value: dept, child: Text(dept)),
               ],
               onChanged: authState.isLoading
@@ -167,7 +147,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 prefixIcon: Icon(Icons.calendar_today_outlined),
               ),
               items: [
-                for (final year in _yearLevels)
+                for (final year in AppConstants.yearLevels)
                   DropdownMenuItem(value: year, child: Text(year)),
               ],
               onChanged: authState.isLoading

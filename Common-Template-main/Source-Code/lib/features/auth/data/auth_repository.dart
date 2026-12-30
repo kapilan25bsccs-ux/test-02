@@ -101,6 +101,64 @@ class AuthRepository {
     return match;
   }
 
+  Future<StudentUser> updateProfile({
+    required String userId,
+    required String fullName,
+    required String department,
+    required String yearLevel,
+    required String studentId,
+    required String phoneNumber,
+    required String university,
+    required String bio,
+    required List<String> interests,
+    String? photoBase64,
+    bool updatePhoto = false,
+  }) async {
+    final users = _loadUsers();
+    final index = users.indexWhere((u) => u.id == userId);
+    if (index == -1) {
+      throw const AuthException('Account not found. Please sign in again.');
+    }
+
+    final existing = users[index];
+    final updated = existing.copyWith(
+      fullName: fullName.trim(),
+      department: department.trim(),
+      yearLevel: yearLevel.trim(),
+      studentId: studentId.trim(),
+      phoneNumber: phoneNumber.trim(),
+      university: university.trim(),
+      bio: bio.trim(),
+      interests: interests,
+      photoBase64: updatePhoto ? photoBase64 : null,
+      clearPhoto: updatePhoto && (photoBase64 == null || photoBase64.isEmpty),
+    );
+
+    users[index] = updated;
+    await _saveUsers(users);
+    return updated;
+  }
+
+  Future<StudentUser> updatePhoto({
+    required String userId,
+    required String? photoBase64,
+  }) async {
+    final users = _loadUsers();
+    final index = users.indexWhere((u) => u.id == userId);
+    if (index == -1) {
+      throw const AuthException('Account not found. Please sign in again.');
+    }
+
+    final updated = users[index].copyWith(
+      photoBase64: photoBase64,
+      clearPhoto: photoBase64 == null || photoBase64.isEmpty,
+    );
+
+    users[index] = updated;
+    await _saveUsers(users);
+    return updated;
+  }
+
   Future<void> logout() async {
     await _storage.remove(AppConstants.currentStudentIdKey);
   }

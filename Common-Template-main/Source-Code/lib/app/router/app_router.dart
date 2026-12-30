@@ -10,6 +10,7 @@ import 'package:study_circle/features/focus/presentation/screens/focus_screen.da
 import 'package:study_circle/features/home/presentation/screens/home_screen.dart';
 import 'package:study_circle/features/notes/presentation/screens/notes_screen.dart';
 import 'package:study_circle/features/planner/presentation/screens/planner_screen.dart';
+import 'package:study_circle/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
 import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
 
@@ -22,6 +23,7 @@ abstract final class AppRoutes {
   static const String circles = '/circles';
   static const String focus = '/focus';
   static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
   static const String planner = '/planner';
   static const String notes = '/notes';
 }
@@ -71,6 +73,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           },
           child: const RegisterScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.planner,

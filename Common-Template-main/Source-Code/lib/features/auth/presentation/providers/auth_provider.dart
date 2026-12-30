@@ -82,6 +82,62 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<bool> updateProfile({
+    required String fullName,
+    required String department,
+    required String yearLevel,
+    required String studentId,
+    required String phoneNumber,
+    required String university,
+    required String bio,
+    required List<String> interests,
+    String? photoBase64,
+    bool updatePhoto = false,
+  }) async {
+    final current = state.currentUser;
+    if (current == null) return false;
+
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final updated = await ref.read(authRepositoryProvider).updateProfile(
+            userId: current.id,
+            fullName: fullName,
+            department: department,
+            yearLevel: yearLevel,
+            studentId: studentId,
+            phoneNumber: phoneNumber,
+            university: university,
+            bio: bio,
+            interests: interests,
+            photoBase64: photoBase64,
+            updatePhoto: updatePhoto,
+          );
+      state = AuthState(currentUser: updated);
+      return true;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      return false;
+    }
+  }
+
+  Future<bool> updatePhoto(String? photoBase64) async {
+    final current = state.currentUser;
+    if (current == null) return false;
+
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final updated = await ref.read(authRepositoryProvider).updatePhoto(
+            userId: current.id,
+            photoBase64: photoBase64,
+          );
+      state = AuthState(currentUser: updated);
+      return true;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     state = state.copyWith(isLoading: true, clearError: true);
     await ref.read(authRepositoryProvider).logout();

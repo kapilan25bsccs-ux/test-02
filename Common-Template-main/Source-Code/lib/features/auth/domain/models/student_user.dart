@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 /// Registered student account model for local StudyCircle authentication.
 class StudentUser {
   const StudentUser({
@@ -9,6 +12,12 @@ class StudentUser {
     required this.passwordHash,
     required this.salt,
     required this.createdAt,
+    this.studentId = '',
+    this.phoneNumber = '',
+    this.university = '',
+    this.bio = '',
+    this.interests = const [],
+    this.photoBase64,
   });
 
   final String id;
@@ -19,6 +28,14 @@ class StudentUser {
   final String passwordHash;
   final String salt;
   final DateTime createdAt;
+
+  // Optional editable personal details
+  final String studentId;
+  final String phoneNumber;
+  final String university;
+  final String bio;
+  final List<String> interests;
+  final String? photoBase64;
 
   String get firstName {
     final trimmed = fullName.trim();
@@ -37,6 +54,46 @@ class StudentUser {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
+  Uint8List? get photoBytes {
+    final encoded = photoBase64;
+    if (encoded == null || encoded.isEmpty) return null;
+    try {
+      return base64Decode(encoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  StudentUser copyWith({
+    String? fullName,
+    String? department,
+    String? yearLevel,
+    String? studentId,
+    String? phoneNumber,
+    String? university,
+    String? bio,
+    List<String>? interests,
+    String? photoBase64,
+    bool clearPhoto = false,
+  }) {
+    return StudentUser(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      email: email,
+      department: department ?? this.department,
+      yearLevel: yearLevel ?? this.yearLevel,
+      passwordHash: passwordHash,
+      salt: salt,
+      createdAt: createdAt,
+      studentId: studentId ?? this.studentId,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      university: university ?? this.university,
+      bio: bio ?? this.bio,
+      interests: interests ?? this.interests,
+      photoBase64: clearPhoto ? null : (photoBase64 ?? this.photoBase64),
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'fullName': fullName,
@@ -46,9 +103,16 @@ class StudentUser {
         'passwordHash': passwordHash,
         'salt': salt,
         'createdAt': createdAt.toIso8601String(),
+        'studentId': studentId,
+        'phoneNumber': phoneNumber,
+        'university': university,
+        'bio': bio,
+        'interests': interests,
+        'photoBase64': photoBase64,
       };
 
   factory StudentUser.fromJson(Map<String, dynamic> json) {
+    final rawInterests = json['interests'];
     return StudentUser(
       id: json['id'] as String,
       fullName: json['fullName'] as String,
@@ -58,6 +122,14 @@ class StudentUser {
       passwordHash: json['passwordHash'] as String,
       salt: json['salt'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      studentId: (json['studentId'] as String?) ?? '',
+      phoneNumber: (json['phoneNumber'] as String?) ?? '',
+      university: (json['university'] as String?) ?? '',
+      bio: (json['bio'] as String?) ?? '',
+      interests: rawInterests is List
+          ? rawInterests.whereType<String>().toList()
+          : const [],
+      photoBase64: json['photoBase64'] as String?,
     );
   }
 

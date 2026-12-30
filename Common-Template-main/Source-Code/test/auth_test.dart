@@ -36,6 +36,16 @@ void main() {
         isNull,
       );
     });
+
+    test('validates optional phone number and student ID', () {
+      expect(FormValidators.optionalPhone(''), isNull);
+      expect(FormValidators.optionalPhone('abc'), isNotNull);
+      expect(FormValidators.optionalPhone('+91 98765 43210'), isNull);
+
+      expect(FormValidators.optionalStudentId(''), isNull);
+      expect(FormValidators.optionalStudentId('A'), isNotNull);
+      expect(FormValidators.optionalStudentId('CS2024-042'), isNull);
+    });
   });
 
   group('AuthRepository', () {
@@ -114,6 +124,42 @@ void main() {
       );
       expect(signedIn.fullName, 'Priya Sharma');
       expect(repository.getCurrentUser()?.id, signedIn.id);
+    });
+
+    test('updates personal details and profile photo', () async {
+      final user = await repository.register(
+        fullName: 'Priya Sharma',
+        email: 'priya@university.edu',
+        department: 'Computer Science',
+        yearLevel: '3rd Year',
+        password: 'StudyPass1',
+      );
+
+      final updated = await repository.updateProfile(
+        userId: user.id,
+        fullName: 'Priya K. Sharma',
+        department: 'Data Science',
+        yearLevel: '4th Year',
+        studentId: 'DS2024-019',
+        phoneNumber: '+91 98765 43210',
+        university: 'National Tech University',
+        bio: 'Focused on ML and algorithms.',
+        interests: ['AI & ML', 'Algorithms'],
+        photoBase64: 'YWJj',
+        updatePhoto: true,
+      );
+
+      expect(updated.fullName, 'Priya K. Sharma');
+      expect(updated.studentId, 'DS2024-019');
+      expect(updated.interests, ['AI & ML', 'Algorithms']);
+      expect(updated.photoBytes, isNotNull);
+
+      final removed = await repository.updatePhoto(
+        userId: user.id,
+        photoBase64: null,
+      );
+      expect(removed.photoBase64, isNull);
+      expect(repository.getCurrentUser()?.fullName, 'Priya K. Sharma');
     });
   });
 }
