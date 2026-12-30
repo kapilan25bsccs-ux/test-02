@@ -135,13 +135,51 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: AppConstants.spacingXs),
                             Text(
-                              '${user.department} • ${user.yearLevel}',
+                              user.isTeacher
+                                  ? '${user.department} • Verified Faculty'
+                                  : '${user.department} • ${user.yearLevel}',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.88),
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            if (user.studentId.isNotEmpty) ...[
+                            if (user.isTeacher && user.employeeId.isNotEmpty) ...[
+                              const SizedBox(height: AppConstants.spacingSm),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981)
+                                      .withValues(alpha: 0.28),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: const Color(0xFF6EE7B7),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.verified_user_rounded,
+                                      size: 13,
+                                      color: Color(0xFF6EE7B7),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Faculty ID: ${user.employeeId}',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ] else if (user.studentId.isNotEmpty) ...[
                               const SizedBox(height: AppConstants.spacingSm),
                               Container(
                                 padding: const EdgeInsets.symmetric(

@@ -5,6 +5,7 @@ import 'package:study_circle/core/widgets/app_shell.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/auth/presentation/screens/login_screen.dart';
 import 'package:study_circle/features/auth/presentation/screens/register_screen.dart';
+import 'package:study_circle/features/auth/presentation/screens/teacher_login_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circle_chat_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circle_detail_screen.dart';
 import 'package:study_circle/features/circles/presentation/screens/circle_members_screen.dart';
@@ -35,6 +36,7 @@ import 'package:study_circle/features/subjects/presentation/screens/subject_sele
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
+  static const String teacherLogin = '/login/teacher';
   static const String register = '/register';
   static const String home = '/home';
   static const String circles = '/circles';
@@ -90,8 +92,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (location == AppRoutes.splash) return null;
 
       final isAuthenticated = ref.read(authProvider).isAuthenticated;
-      final isAuthRoute =
-          location == AppRoutes.login || location == AppRoutes.register;
+      final isAuthRoute = location == AppRoutes.login ||
+          location == AppRoutes.teacherLogin ||
+          location == AppRoutes.register;
 
       if (!isAuthenticated && !isAuthRoute) {
         return AppRoutes.login;
@@ -115,6 +118,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             return FadeTransition(opacity: animation, child: child);
           },
           child: const LoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.teacherLogin,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 350),
+          transitionsBuilder: (context, animation, _, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: const TeacherLoginScreen(),
         ),
       ),
       GoRoute(

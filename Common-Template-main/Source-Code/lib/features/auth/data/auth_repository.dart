@@ -24,6 +24,13 @@ class AuthException implements Exception {
 class AuthRepository {
   AuthRepository(this._storage);
 
+  static const int maxTeacherAttempts = 5;
+  static const Duration teacherLockoutDuration = Duration(seconds: 30);
+
+  // Local offline-preview faculty credentials (hashed before storage).
+  static const String demoTeacherEmail = 'faculty@studycircle.edu';
+  static const String demoTeacherEmployeeId = 'FAC-2026';
+
   final LocalStorageService _storage;
 
   StudentUser? getCurrentUser() {
@@ -96,7 +103,7 @@ class AuthRepository {
       }
     }
 
-    if (match == null) {
+    if (match == null || match.isTeacher) {
       throw const AuthException('Invalid email or password.');
     }
 
@@ -107,6 +114,173 @@ class AuthRepository {
 
     await _storage.setString(AppConstants.currentStudentIdKey, match.id);
     return match;
+  }
+
+  /// Registers a new verified teacher account with salted key-stretched hashing.
+  Future<StudentUser> registerTeacher({
+    required String fullName,
+    required String email,
+    required String employeeId,
+    required String department,
+    required String specialization,
+    required String password,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final normalizedEmployeeId = employeeId.trim().toUpperCase();
+    final users = _loadUsers();
+
+    final emailTaken =
+        users.any((u) => u.email.toLowerCase() == normalizedEmail);
+    if (emailTaken) {
+      throw const AuthException(
+        'An account with this email already exists. Try signing in instead.',
+      );
+    }
+
+    final idTaken = users.any(
+      (u) =>
+          u.isTeacher &&
+          u.employeeId.trim().toUpperCase() == normalizedEmployeeId,
+    );
+    if (idTaken) {
+      throw const AuthException(
+        'This Faculty ID is already registered.',
+      );
+    }
+
+    final salt = _generateSalt();
+    final hash = _hashPasswordStretched(password, salt);
+    final teacher = StudentUser(
+      id: _generateId(),
+      fullName: fullName.trim(),
+      email: normalizedEmail,
+      department: department.trim(),
+      yearLevel: 'Faculty',
+      passwordHash: hash,
+      salt: salt,
+      createdAt: DateTime.now(),
+      role: UserRole.teacher,
+      employeeId: normalizedEmployeeId,
+      specialization: specialization.trim(),
+      bio: 'Faculty mentor in ${department.trim()}.',
+    );
+
+    users.add(teacher);
+    await _saveUsers(users);
+    await _storage.setString(AppConstants.currentStudentIdKey, teacher.id);
+    await _clearTeacherLockout();
+    return teacher;
+  }
+
+  /// Returns remaining lockout seconds for teacher login (`0` if unlocked).
+  int getTeacherLockoutRemainingSeconds() {
+    final raw = _storage.getString(AppConstants.teacherLockoutKey);
+    if (raw == null || raw.isEmpty) return 0;
+
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final lockedUntilIso = decoded['lockedUntil'] as String?;
+      if (lockedUntilIso == null) return 0;
+      final lockedUntil = DateTime.parse(lockedUntilIso);
+      final diff = lockedUntil.difference(DateTime.now()).inSeconds;
+      return diff > 0 ? diff : 0;
+    } on FormatException {
+      return 0;
+    }
+  }
+
+  /// Secure teacher sign-in verifying email, Faculty/Employee ID, stretched
+  /// password hash (constant-time compare), and brute-force lockout protection.
+  Future<StudentUser> loginTeacher({
+    required String email,
+    required String employeeId,
+    required String password,
+  }) async {
+    final remaining = getTeacherLockoutRemainingSeconds();
+    if (remaining > 0) {
+      throw AuthException(
+        'Too many failed attempts. Try again in ${remaining}s.',
+      );
+    }
+
+    final normalizedEmail = email.trim().toLowerCase();
+    final normalizedEmployeeId = employeeId.trim().toUpperCase();
+    final users = _loadUsers();
+
+    StudentUser? match;
+    for (final user in users) {
+      if (user.isTeacher && user.email.toLowerCase() == normalizedEmail) {
+        match = user;
+        break;
+      }
+    }
+
+    if (match == null) {
+      await _recordTeacherFailedAttempt();
+      throw const AuthException(
+        'Invalid faculty email, Faculty ID, or password.',
+      );
+    }
+
+    final idMatches = _constantTimeEquals(
+      match.employeeId.trim().toUpperCase(),
+      normalizedEmployeeId,
+    );
+    final candidateHash = _hashPasswordStretched(password, match.salt);
+    final passwordMatches =
+        _constantTimeEquals(candidateHash, match.passwordHash);
+
+    if (!idMatches || !passwordMatches) {
+      final lockoutSecs = await _recordTeacherFailedAttempt();
+      if (lockoutSecs > 0) {
+        throw AuthException(
+          'Account temporarily locked after $maxTeacherAttempts failed attempts. Try again in ${lockoutSecs}s.',
+        );
+      }
+      throw const AuthException(
+        'Invalid faculty email, Faculty ID, or password.',
+      );
+    }
+
+    await _clearTeacherLockout();
+    await _storage.setString(AppConstants.currentStudentIdKey, match.id);
+    return match;
+  }
+
+  Future<int> _recordTeacherFailedAttempt() async {
+    var attempts = 0;
+    final raw = _storage.getString(AppConstants.teacherLockoutKey);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        attempts = (decoded['attempts'] as int?) ?? 0;
+      } on FormatException {
+        attempts = 0;
+      }
+    }
+
+    attempts++;
+    String? lockedUntil;
+    var lockSeconds = 0;
+    if (attempts >= maxTeacherAttempts) {
+      final until = DateTime.now().add(teacherLockoutDuration);
+      lockedUntil = until.toIso8601String();
+      lockSeconds = teacherLockoutDuration.inSeconds;
+      attempts = 0;
+    }
+
+    await _storage.setString(
+      AppConstants.teacherLockoutKey,
+      jsonEncode({
+        'attempts': attempts,
+        'lockedUntil': lockedUntil,
+      }),
+    );
+    return lockSeconds;
+  }
+
+  Future<void> _clearTeacherLockout() async {
+    await _storage.remove(AppConstants.teacherLockoutKey);
   }
 
   Future<StudentUser> updateProfile({
@@ -225,6 +399,15 @@ class AuthRepository {
   String _hashPassword(String password, String salt) {
     final bytes = utf8.encode('$salt:$password');
     return sha256.convert(bytes).toString();
+  }
+
+  /// Key-stretched salted SHA-256 digest used for teacher accounts.
+  String _hashPasswordStretched(String password, String salt) {
+    List<int> digest = utf8.encode('$salt:$password');
+    for (var i = 0; i < 1000; i++) {
+      digest = sha256.convert(digest).bytes;
+    }
+    return base64UrlEncode(digest);
   }
 
   bool _constantTimeEquals(String a, String b) {

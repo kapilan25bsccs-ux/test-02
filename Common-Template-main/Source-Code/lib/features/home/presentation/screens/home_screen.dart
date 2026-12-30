@@ -50,7 +50,9 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 Text(
                   user != null
-                      ? 'Hi, ${user.firstName}!'
+                      ? (user.isTeacher
+                          ? 'Faculty • ${user.firstName}'
+                          : 'Hi, ${user.firstName}!')
                       : 'Your study dashboard',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,

@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const String themeModeKey = 'study_circle.theme_mode';
   static const String registeredStudentsKey = 'study_circle.registered_students';
   static const String currentStudentIdKey = 'study_circle.current_student_id';
+  static const String teacherLockoutKey = 'study_circle.teacher_lockout';
   static const String studyCirclesKey = 'study_circle.circles';
   static const String chatMessagesKey = 'study_circle.chat_messages';
   static const String studyNotesKey = 'study_circle.notes';

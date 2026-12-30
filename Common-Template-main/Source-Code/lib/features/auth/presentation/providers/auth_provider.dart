@@ -82,6 +82,56 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<bool> registerTeacher({
+    required String fullName,
+    required String email,
+    required String employeeId,
+    required String department,
+    required String specialization,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final teacher = await ref.read(authRepositoryProvider).registerTeacher(
+            fullName: fullName,
+            email: email,
+            employeeId: employeeId,
+            department: department,
+            specialization: specialization,
+            password: password,
+          );
+      state = AuthState(currentUser: teacher);
+      return true;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      return false;
+    }
+  }
+
+  Future<bool> loginTeacher({
+    required String email,
+    required String employeeId,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final teacher = await ref.read(authRepositoryProvider).loginTeacher(
+            email: email,
+            employeeId: employeeId,
+            password: password,
+          );
+      state = AuthState(currentUser: teacher);
+      return true;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      return false;
+    }
+  }
+
+  int teacherLockoutRemainingSeconds() {
+    return ref.read(authRepositoryProvider).getTeacherLockoutRemainingSeconds();
+  }
+
   Future<bool> updateProfile({
     required String fullName,
     required String department,

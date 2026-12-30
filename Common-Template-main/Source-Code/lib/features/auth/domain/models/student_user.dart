@@ -1,7 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-/// Registered student account model for local StudyCircle authentication.
+/// Account role within StudyCircle.
+enum UserRole {
+  student,
+  teacher;
+
+  static UserRole fromName(String? value) =>
+      value == 'teacher' ? UserRole.teacher : UserRole.student;
+}
+
+/// Registered account model (student or verified teacher) for StudyCircle auth.
 class StudentUser {
   const StudentUser({
     required this.id,
@@ -12,6 +21,9 @@ class StudentUser {
     required this.passwordHash,
     required this.salt,
     required this.createdAt,
+    this.role = UserRole.student,
+    this.employeeId = '',
+    this.specialization = '',
     this.studentId = '',
     this.phoneNumber = '',
     this.university = '',
@@ -29,6 +41,12 @@ class StudentUser {
   final String passwordHash;
   final String salt;
   final DateTime createdAt;
+  final UserRole role;
+  final String employeeId;
+  final String specialization;
+
+  bool get isTeacher => role == UserRole.teacher;
+  bool get isStudent => role == UserRole.student;
 
   // Optional editable personal details
   final String studentId;
@@ -71,6 +89,8 @@ class StudentUser {
     String? department,
     String? yearLevel,
     String? studentId,
+    String? employeeId,
+    String? specialization,
     String? phoneNumber,
     String? university,
     String? bio,
@@ -88,6 +108,9 @@ class StudentUser {
       passwordHash: passwordHash,
       salt: salt,
       createdAt: createdAt,
+      role: role,
+      employeeId: employeeId ?? this.employeeId,
+      specialization: specialization ?? this.specialization,
       studentId: studentId ?? this.studentId,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       university: university ?? this.university,
@@ -107,6 +130,9 @@ class StudentUser {
         'passwordHash': passwordHash,
         'salt': salt,
         'createdAt': createdAt.toIso8601String(),
+        'role': role.name,
+        'employeeId': employeeId,
+        'specialization': specialization,
         'studentId': studentId,
         'phoneNumber': phoneNumber,
         'university': university,
@@ -128,6 +154,9 @@ class StudentUser {
       passwordHash: json['passwordHash'] as String,
       salt: json['salt'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      role: UserRole.fromName(json['role'] as String?),
+      employeeId: (json['employeeId'] as String?) ?? '',
+      specialization: (json['specialization'] as String?) ?? '',
       studentId: (json['studentId'] as String?) ?? '',
       phoneNumber: (json['phoneNumber'] as String?) ?? '',
       university: (json['university'] as String?) ?? '',

@@ -73,6 +73,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ],
           ),
+          TextButton.icon(
+            onPressed: authState.isLoading
+                ? null
+                : () {
+                    ref.read(authProvider.notifier).clearError();
+                    context.go(AppRoutes.teacherLogin);
+                  },
+            icon: const Icon(Icons.verified_user_outlined, size: 17),
+            label: const Text('Teacher / Faculty Login'),
+          ),
+          const SizedBox(height: 2),
           Text(
             'Accounts are stored securely on this device.',
             style: theme.textTheme.labelSmall?.copyWith(
