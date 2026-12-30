@@ -13,6 +13,7 @@ abstract final class AppConstants {
   static const String studyNotesKey = 'study_circle.notes';
   static const String studyMaterialsKey = 'study_circle.materials';
   static const String quizAttemptsKey = 'study_circle.quiz_attempts';
+  static const String weeklyGoalsKey = 'study_circle.weekly_goals';
 
   // Spacing tokens
   static const double spacingXs = 4;
