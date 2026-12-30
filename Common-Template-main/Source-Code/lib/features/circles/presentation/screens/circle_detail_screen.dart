@@ -15,6 +15,7 @@ import 'package:study_circle/features/circles/presentation/providers/circles_pro
 import 'package:study_circle/features/circles/presentation/widgets/member_profile_sheet.dart';
 import 'package:study_circle/features/notes/presentation/providers/notes_provider.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:study_circle/features/sessions/presentation/providers/sessions_provider.dart';
 
 /// Displays complete details, schedule, member roster, and join/leave controls
 /// for a single [StudyCircle].
@@ -115,6 +116,10 @@ class CircleDetailScreen extends ConsumerWidget {
     final circleNotes = ref
         .watch(notesProvider)
         .where((n) => n.circleId == circleId)
+        .toList();
+    final upcomingSessions = ref
+        .watch(sessionsProvider)
+        .where((s) => s.circleId == circleId && !s.isPast)
         .toList();
 
     StudyCircle? circle;
@@ -446,6 +451,59 @@ class CircleDetailScreen extends ConsumerWidget {
                                   circleNotes.isNotEmpty
                                       ? 'Latest: ${circleNotes.first.title}'
                                       : 'Upload and share notes with this group',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppConstants.spacingMd),
+                    // Scheduled Group Sessions preview card.
+                    SectionCard(
+                      onTap: () => context.push(
+                        AppRoutes.sessionsForCirclePath(resolvedCircle.id),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.event_available_rounded,
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppConstants.spacingMd),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Group Sessions (${upcomingSessions.length})',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  upcomingSessions.isNotEmpty
+                                      ? '${upcomingSessions.first.title} • ${upcomingSessions.first.dateLabel}'
+                                      : 'Schedule a study session with date & time',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),

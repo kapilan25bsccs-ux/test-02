@@ -15,6 +15,7 @@ abstract final class AppConstants {
   static const String quizAttemptsKey = 'study_circle.quiz_attempts';
   static const String weeklyGoalsKey = 'study_circle.weekly_goals';
   static const String dailyActivitiesKey = 'study_circle.daily_activities';
+  static const String groupSessionsKey = 'study_circle.group_sessions';
 
   // Spacing tokens
   static const double spacingXs = 4;
