@@ -12,6 +12,8 @@ import 'package:study_circle/features/home/presentation/widgets/circle_preview_c
 import 'package:study_circle/features/home/presentation/widgets/feature_hub_grid.dart';
 import 'package:study_circle/features/home/presentation/widgets/hero_study_card.dart';
 import 'package:study_circle/features/home/presentation/widgets/today_tasks_card.dart';
+import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
+import 'package:study_circle/features/subjects/presentation/widgets/subject_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -23,6 +25,8 @@ class HomeScreen extends ConsumerWidget {
     final tasks = ref.watch(todayTasksProvider);
     final circles = ref.watch(homeCirclePreviewsProvider);
     final user = ref.watch(authProvider).currentUser;
+    final selectedSubjects =
+        SubjectCatalog.resolveIds(user?.selectedSubjects ?? const []);
     final completedCount = tasks.where((t) => t.isCompleted).length;
 
     return Scaffold(
@@ -148,6 +152,71 @@ class HomeScreen extends ConsumerWidget {
               const _SectionHeader(title: 'Explore Features'),
               const SizedBox(height: AppConstants.spacingSm),
               const FeatureHubGrid(),
+              const SizedBox(height: AppConstants.spacingLg),
+              _SectionHeader(
+                title: 'My Subjects',
+                actionLabel: selectedSubjects.isEmpty ? 'Choose' : 'Manage',
+                onAction: () => context.push(AppRoutes.subjects),
+              ),
+              const SizedBox(height: AppConstants.spacingSm),
+              if (selectedSubjects.isEmpty)
+                SectionCard(
+                  onTap: () => context.push(AppRoutes.subjects),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.radiusMd,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.library_books_rounded,
+                          color: colorScheme.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: AppConstants.spacingMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pick your study subjects',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'Choose courses with icons to personalize your dashboard',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: AppConstants.spacingSm,
+                  runSpacing: AppConstants.spacingSm,
+                  children: [
+                    for (final subject in selectedSubjects)
+                      SelectedSubjectChip(
+                        subject: subject,
+                        onTap: () => context.push(AppRoutes.subjects),
+                      ),
+                  ],
+                ),
               const SizedBox(height: AppConstants.spacingLg),
               _SectionHeader(
                 title: 'Active Study Circles',

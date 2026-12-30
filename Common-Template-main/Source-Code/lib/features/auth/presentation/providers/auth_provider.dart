@@ -138,6 +138,24 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<bool> updateSubjects(List<String> subjectIds) async {
+    final current = state.currentUser;
+    if (current == null) return false;
+
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final updated = await ref.read(authRepositoryProvider).updateSubjects(
+            userId: current.id,
+            subjectIds: subjectIds,
+          );
+      state = AuthState(currentUser: updated);
+      return true;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     state = state.copyWith(isLoading: true, clearError: true);
     await ref.read(authRepositoryProvider).logout();

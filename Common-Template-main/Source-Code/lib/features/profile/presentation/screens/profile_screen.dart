@@ -9,6 +9,8 @@ import 'package:study_circle/core/widgets/section_card.dart';
 import 'package:study_circle/features/auth/presentation/providers/auth_provider.dart';
 import 'package:study_circle/features/profile/presentation/widgets/photo_picker_sheet.dart';
 import 'package:study_circle/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:study_circle/features/subjects/domain/models/study_subject.dart';
+import 'package:study_circle/features/subjects/presentation/widgets/subject_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -48,6 +50,8 @@ class ProfileScreen extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     final themeMode = ref.watch(themeModeProvider);
     final user = ref.watch(authProvider).currentUser;
+    final selectedSubjects =
+        SubjectCatalog.resolveIds(user?.selectedSubjects ?? const []);
 
     final headerGradient = isDark
         ? const [
@@ -290,6 +294,52 @@ class ProfileScreen extends ConsumerWidget {
                               : FontStyle.normal,
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                // Selected Subjects card.
+                SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'My Subjects',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () => context.push(AppRoutes.subjects),
+                            child: Text(
+                              selectedSubjects.isEmpty ? 'Select' : 'Manage',
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (selectedSubjects.isEmpty)
+                        Text(
+                          'No subjects selected yet. Tap Select to pick your courses.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        )
+                      else
+                        Wrap(
+                          spacing: AppConstants.spacingSm,
+                          runSpacing: AppConstants.spacingSm,
+                          children: [
+                            for (final subject in selectedSubjects)
+                              SelectedSubjectChip(
+                                subject: subject,
+                                onTap: () => context.push(AppRoutes.subjects),
+                              ),
+                          ],
+                        ),
                     ],
                   ),
                 ),

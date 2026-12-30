@@ -17,6 +17,7 @@ class StudentUser {
     this.university = '',
     this.bio = '',
     this.interests = const [],
+    this.selectedSubjects = const [],
     this.photoBase64,
   });
 
@@ -35,6 +36,7 @@ class StudentUser {
   final String university;
   final String bio;
   final List<String> interests;
+  final List<String> selectedSubjects;
   final String? photoBase64;
 
   String get firstName {
@@ -73,6 +75,7 @@ class StudentUser {
     String? university,
     String? bio,
     List<String>? interests,
+    List<String>? selectedSubjects,
     String? photoBase64,
     bool clearPhoto = false,
   }) {
@@ -90,6 +93,7 @@ class StudentUser {
       university: university ?? this.university,
       bio: bio ?? this.bio,
       interests: interests ?? this.interests,
+      selectedSubjects: selectedSubjects ?? this.selectedSubjects,
       photoBase64: clearPhoto ? null : (photoBase64 ?? this.photoBase64),
     );
   }
@@ -108,11 +112,13 @@ class StudentUser {
         'university': university,
         'bio': bio,
         'interests': interests,
+        'selectedSubjects': selectedSubjects,
         'photoBase64': photoBase64,
       };
 
   factory StudentUser.fromJson(Map<String, dynamic> json) {
     final rawInterests = json['interests'];
+    final rawSubjects = json['selectedSubjects'];
     return StudentUser(
       id: json['id'] as String,
       fullName: json['fullName'] as String,
@@ -128,6 +134,9 @@ class StudentUser {
       bio: (json['bio'] as String?) ?? '',
       interests: rawInterests is List
           ? rawInterests.whereType<String>().toList()
+          : const [],
+      selectedSubjects: rawSubjects is List
+          ? rawSubjects.whereType<String>().toList()
           : const [],
       photoBase64: json['photoBase64'] as String?,
     );

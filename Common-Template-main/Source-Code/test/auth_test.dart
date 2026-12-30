@@ -161,5 +161,25 @@ void main() {
       expect(removed.photoBase64, isNull);
       expect(repository.getCurrentUser()?.fullName, 'Priya K. Sharma');
     });
+
+    test('saves and restores selected subjects', () async {
+      final user = await repository.register(
+        fullName: 'Priya Sharma',
+        email: 'priya@university.edu',
+        department: 'Computer Science',
+        yearLevel: '3rd Year',
+        password: 'StudyPass1',
+      );
+
+      final updated = await repository.updateSubjects(
+        userId: user.id,
+        subjectIds: ['algorithms', 'ai_ml', 'mathematics'],
+      );
+      expect(updated.selectedSubjects, ['algorithms', 'ai_ml', 'mathematics']);
+      expect(
+        repository.getCurrentUser()?.selectedSubjects,
+        ['algorithms', 'ai_ml', 'mathematics'],
+      );
+    });
   });
 }

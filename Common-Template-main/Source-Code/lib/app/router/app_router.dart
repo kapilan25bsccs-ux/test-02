@@ -13,6 +13,7 @@ import 'package:study_circle/features/planner/presentation/screens/planner_scree
 import 'package:study_circle/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
 import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
+import 'package:study_circle/features/subjects/presentation/screens/subject_selection_screen.dart';
 
 /// Named route path constants for StudyCircle.
 abstract final class AppRoutes {
@@ -26,6 +27,7 @@ abstract final class AppRoutes {
   static const String editProfile = '/profile/edit';
   static const String planner = '/planner';
   static const String notes = '/notes';
+  static const String subjects = '/subjects';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -85,6 +87,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.notes,
         builder: (context, state) => const NotesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.subjects,
+        builder: (context, state) => const SubjectSelectionScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

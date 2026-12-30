@@ -159,6 +159,25 @@ class AuthRepository {
     return updated;
   }
 
+  Future<StudentUser> updateSubjects({
+    required String userId,
+    required List<String> subjectIds,
+  }) async {
+    final users = _loadUsers();
+    final index = users.indexWhere((u) => u.id == userId);
+    if (index == -1) {
+      throw const AuthException('Account not found. Please sign in again.');
+    }
+
+    final updated = users[index].copyWith(
+      selectedSubjects: List<String>.unmodifiable(subjectIds),
+    );
+
+    users[index] = updated;
+    await _saveUsers(users);
+    return updated;
+  }
+
   Future<void> logout() async {
     await _storage.remove(AppConstants.currentStudentIdKey);
   }
