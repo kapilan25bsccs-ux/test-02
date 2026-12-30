@@ -20,6 +20,8 @@ import 'package:study_circle/features/notes/presentation/screens/upload_note_scr
 import 'package:study_circle/features/planner/presentation/screens/planner_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:study_circle/features/profile/presentation/screens/profile_screen.dart';
+import 'package:study_circle/features/quiz/presentation/screens/quiz_hub_screen.dart';
+import 'package:study_circle/features/quiz/presentation/screens/quiz_play_screen.dart';
 import 'package:study_circle/features/splash/presentation/screens/splash_screen.dart';
 import 'package:study_circle/features/subjects/presentation/screens/subject_selection_screen.dart';
 
@@ -48,6 +50,8 @@ abstract final class AppRoutes {
   static const String noteDetail = '/notes/:noteId';
   static const String materials = '/materials';
   static const String addMaterial = '/materials/add';
+  static const String quizzes = '/quizzes';
+  static const String quizPlay = '/quizzes/:quizId';
   static const String subjects = '/subjects';
 
   static String notesForCirclePath(String circleId) =>
@@ -58,6 +62,7 @@ abstract final class AppRoutes {
   static String addMaterialPath({String? subjectId}) => subjectId == null
       ? '/materials/add'
       : '/materials/add?subjectId=$subjectId';
+  static String quizPlayPath(String quizId) => '/quizzes/$quizId';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -140,6 +145,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.addMaterial,
         builder: (context, state) => AddMaterialScreen(
           initialSubjectId: state.uri.queryParameters['subjectId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.quizzes,
+        builder: (context, state) => const QuizHubScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.quizPlay,
+        builder: (context, state) => QuizPlayScreen(
+          quizId: state.pathParameters['quizId'] ?? '',
         ),
       ),
       GoRoute(
